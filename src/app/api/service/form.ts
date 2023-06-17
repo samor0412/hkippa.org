@@ -1,0 +1,29 @@
+import dayjs from "dayjs";
+import { FORM_IDS } from "../constants";
+import { FormRepository } from "../repository/form";
+import { JotformService } from "./jotform";
+
+interface GetSubmitionProps {
+    participantName: string;
+    birthDate: string;
+}
+
+export class FormService {
+    jotformService: JotformService;
+
+    constructor({ jotformService }: { jotformService: JotformService }) {
+        this.jotformService = jotformService;
+    }
+
+    async getSubmitions({ participantName, birthDate }: GetSubmitionProps) {
+        const formRepository = new FormRepository({ jotformService: this.jotformService });
+        const submissions = await formRepository.getSubmissionsByFormIds(FORM_IDS);
+        return submissions.filter((submission) => submission.participantName === participantName && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day'))
+    }
+
+    async syncForm() {
+        const formRepository = new FormRepository({ jotformService: this.jotformService });
+        const submissions = (await Promise.all(FORM_IDS.map(id => this.jotformService.getSubmissionsByFormId(id)))).flat();
+        formRepository.saveSubmissions(submissions);
+    }
+}
