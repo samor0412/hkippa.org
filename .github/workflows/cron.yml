@@ -7,7 +7,7 @@ name:
 on:
   # Triggers the workflow every 5 minutes
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/60 * * * *"
  
       # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
@@ -19,6 +19,7 @@ jobs:
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Runs a single command using the runners shell
+      - shell: bash
       - name: sync form
         env:
           FORM_SYNC_SECRET: ${{ secrets.FORM_SYNC_SECRET }}
