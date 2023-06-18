@@ -22,8 +22,10 @@ jobs:
       - name: sync form
         env:
           FORM_SYNC_SECRET: ${{ secrets.FORM_SYNC_SECRET }}
-        run: curl --location 'http://localhost:8080/api/form/sync' \
+        run: |
+         curl --location 'http://localhost:8080/api/form/sync' \
           --header 'Content-Type: application/json' \
           --data '{
               "secret": "$SUPER_SECRET"
-        }'
+         }'
+
