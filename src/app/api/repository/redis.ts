@@ -1,6 +1,6 @@
 import { createClient } from 'redis';
 
-const redisClient = createClient(process.env.REDIS_URL ? { socket: { host: process.env.REDIS_URL } } : {});
+const redisClient = createClient(process.env.REDIS_URL ? { url: process.env.REDIS_URL} : {});
 
 redisClient.on('error', err => console.log('Redis Client Error', err));
 
