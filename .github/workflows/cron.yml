@@ -23,7 +23,7 @@ jobs:
         env:
           FORM_SYNC_SECRET: ${{ secrets.FORM_SYNC_SECRET }}
         run: |
-         curl --location 'http://localhost:8080/api/form/sync' \
+         curl --location 'https://hkippa-application-inquiry.fly.dev/api/form/sync' \
           --header 'Content-Type: application/json' \
           --data '{
               "secret": "$SUPER_SECRET"
