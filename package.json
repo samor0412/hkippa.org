@@ -6,6 +6,9 @@
     "dev": "next dev -p 8080",
     "build": "next build",
     "start": "next start -p 8080",
+    "init:redis": "docker run -p 6379:6379 -it -d --name hkippa-redis redis/redis-stack-server:latest",
+    "start:redis": "docker start hkippa-redis",
+    "stop:redis": "docker stop hkippa-redis",
     "lint": "next lint"
   },
   "dependencies": {
