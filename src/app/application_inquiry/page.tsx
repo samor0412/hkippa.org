@@ -17,6 +17,7 @@ export default function Home() {
     })
     const [submissions, setSubmissions] = useState<Submission[] | null>(null)
     const [isLoading, setIsLoading] = useState(false)
+    const [isError, setIsError] = useState(false)
     const isFilled = formValues.participantName && formValues.birthDate
     const onSubmit = useCallback(async () => {
         if (isLoading) {
@@ -32,16 +33,39 @@ export default function Home() {
                 }),
             })
             const result = await res.json()
+
+            if (!result.submissions) {
+                throw 'Something went wrong'
+            }
+
             setFormValues({ participantName: '', birthDate: null })
             setSubmissions(result.submissions)
+        } catch (e) {
+            setIsError(true)
         } finally {
+            setIsError(false)
             setIsLoading(false)
         }
     }, [formValues, isLoading])
 
     const clear = useCallback(() => {
         setSubmissions(null)
+        setIsError(false)
     }, [setSubmissions])
+
+    if (isError) {
+        return (
+            <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
+                <h1 className="my-8">Something went wrong. Try it again later</h1>
+                <button
+                    onClick={clear}
+                    className="mx-auto my-3 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40"
+                >
+                    Back
+                </button>
+            </div>
+        )
+    }
 
     return (
         <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
@@ -91,7 +115,7 @@ export default function Home() {
             ) : (
                 <>
                     <h1 className="my-8">Application submissions</h1>
-                    {submissions.map(({ competitionName, time }, index) => (
+                    {submissions?.map(({ competitionName, time }, index) => (
                         <table
                             key={index}
                             className="border-collapse border border-slate-500"
@@ -110,7 +134,7 @@ export default function Home() {
                             </tr>
                         </table>
                     ))}
-                    {submissions.length === 0 && <h3> No result is found.</h3>}
+                    {submissions?.length === 0 && <h3> No result is found.</h3>}
                     <button
                         onClick={clear}
                         className="mx-auto my-3 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40"
