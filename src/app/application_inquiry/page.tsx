@@ -2,11 +2,18 @@
 import React, { useCallback, useState } from 'react'
 import Image from 'next/image'
 import { Submission } from '../api/types/form'
+import ReactDateInputs from 'react-date-inputs';
+import dayjs from 'dayjs';
+
+interface FormValues {
+    participantName: string
+    birthDate: Date | null
+}
 
 export default function Home() {
-    const [formValues, setFormValues] = useState({
+    const [formValues, setFormValues] = useState<FormValues>({
         participantName: '',
-        birthDate: '',
+        birthDate: null,
     })
     const [submissions, setSubmissions] = useState<Submission[] | null>(null)
     const [isLoading, setIsLoading] = useState(false)
@@ -19,10 +26,13 @@ export default function Home() {
             setIsLoading(true)
             const res = await fetch('/api/application_inquiry', {
                 method: 'POST',
-                body: JSON.stringify(formValues),
+                body: JSON.stringify({
+                    ...formValues,
+                    birthDate: dayjs(formValues.birthDate).toString()
+                }),
             })
             const result = await res.json()
-            setFormValues({ participantName: '', birthDate: '' })
+            setFormValues({ participantName: '', birthDate: null })
             setSubmissions(result.submissions)
         } finally {
             setIsLoading(false)
@@ -52,18 +62,17 @@ export default function Home() {
                                 }
                             />
                         </div>
-                        <div className="flex flex-col">
+                        <div className="flex flex-col [&_input]:w-1/3">
                             <label>Birth Date</label>
-                            <input
-                                type="date"
-                                name="birthDate"
-                                onChange={(e) =>
+                            <ReactDateInputs value={formValues.birthDate} onChange={(birthDate) => {
+                                if (birthDate) {
                                     setFormValues((curr) => ({
                                         ...curr,
-                                        birthDate: e.target.value,
+                                        birthDate,
                                     }))
                                 }
-                            />
+                            }} />
+
                         </div>
                     </div>
                     {isFilled && (
