@@ -7,14 +7,11 @@ import dayjs from 'dayjs';
 
 interface FormValues {
     participantName: string
-    birthDate: Date | null
+    birthDate?: Date
 }
 
 export default function Home() {
-    const [formValues, setFormValues] = useState<FormValues>({
-        participantName: '',
-        birthDate: null,
-    })
+    const [formValues, setFormValues] = useState<FormValues>({participantName: '',})
     const [submissions, setSubmissions] = useState<Submission[] | null>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [isError, setIsError] = useState(false)
@@ -29,7 +26,7 @@ export default function Home() {
                 method: 'POST',
                 body: JSON.stringify({
                     ...formValues,
-                    birthDate: dayjs(formValues.birthDate).toString()
+                    birthDate: dayjs(formValues.birthDate).format('YYYY-MM-DD')
                 }),
             })
             const result = await res.json()
@@ -38,7 +35,7 @@ export default function Home() {
                 throw 'Something went wrong'
             }
 
-            setFormValues({ participantName: '', birthDate: null })
+            setFormValues({ participantName: '' })
             setSubmissions(result.submissions)
         } catch (e) {
             setIsError(true)
