@@ -18,7 +18,7 @@ export class FormService {
     async getSubmitions({ participantName, birthDate }: GetSubmitionProps) {
         const formRepository = new FormRepository({ jotformService: this.jotformService });
         const submissions = await formRepository.getSubmissionsByFormIds(FORM_IDS);
-        return submissions.filter((submission) => submission.participantName === participantName && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day'))
+        return submissions.filter((submission) => submission.participantName?.toLowerCase() === participantName?.toLowerCase() && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day'))
     }
 
     async syncForm() {
