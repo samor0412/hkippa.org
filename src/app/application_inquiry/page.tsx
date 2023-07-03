@@ -126,7 +126,7 @@ export default function Home() {
                             <tr>
                                 <td className="border border-slate-700">Time:</td>
                                 <td className="border border-slate-700">
-                                    {time ?? 'Assigning'}
+                                    {time ? time?.datetime : 'Assigning'}
                                 </td>
                             </tr>
                         </table>

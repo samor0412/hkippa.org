@@ -6,5 +6,5 @@ export interface Submission {
     birthDate: string,
     instructorName: string
     competitionName: string,
-    time?: string,
+    time?: { datetime: string },
 }
