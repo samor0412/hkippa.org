@@ -11,7 +11,7 @@ interface FormValues {
 }
 
 export default function Home() {
-    const [formValues, setFormValues] = useState<FormValues>({participantName: '',})
+    const [formValues, setFormValues] = useState<FormValues>({ participantName: '', })
     const [submissions, setSubmissions] = useState<Submission[] | null>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [isError, setIsError] = useState(false)
@@ -112,21 +112,45 @@ export default function Home() {
             ) : (
                 <>
                     <h1 className="my-8">Application submissions</h1>
-                    {submissions?.map(({ competitionName, time }, index) => (
+                    {submissions?.map(({ competitionName, date, reportTime, startTime, endTime, venue }, index) => (
                         <table
                             key={index}
                             className="border-collapse border border-slate-500"
                         >
                             <tr>
                                 <td className="border border-slate-700">
-                                    Competition Class Selection:
+                                    組別/Class:
                                 </td>
                                 <td className="border border-slate-700">{competitionName}</td>
                             </tr>
                             <tr>
-                                <td className="border border-slate-700">Time:</td>
+                                <td className="border border-slate-700">日期/Date:</td>
                                 <td className="border border-slate-700">
-                                    {time ? time?.datetime : 'Assigning'}
+                                    {date ? dayjs(date?.datetime).format('YYYY-MM-DD') : 'Assigning'}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="border border-slate-700">報到時間/Reporting time:</td>
+                                <td className="border border-slate-700">
+                                    {reportTime ? reportTime : 'Assigning'}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="border border-slate-700">比賽開場時間/Start time:</td>
+                                <td className="border border-slate-700">
+                                    {startTime ? startTime : 'Assigning'}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="border border-slate-700">完結時間/End time:</td>
+                                <td className="border border-slate-700">
+                                    {endTime ? endTime : 'Assigning'}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="border border-slate-700">地點/Venue:</td>
+                                <td className="border border-slate-700">
+                                    {venue ? venue : 'Assigning'}
                                 </td>
                             </tr>
                         </table>

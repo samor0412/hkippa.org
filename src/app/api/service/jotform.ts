@@ -9,7 +9,7 @@ export class JotformService {
 
     async getSubmissionsByFormId(id: string): Promise<Submission[]> {
         // submission id is got by /form
-        const response = await fetch(`https://api.jotform.com/form/${id}/submissions?apiKey=${this.apiKey}&filter={"status":"ACTIVE"}`)
+        const response = await fetch(`https://api.jotform.com/form/${id}/submissions?apiKey=${this.apiKey}&filter={"status":"ACTIVE"}&limit=1000`)
         const rawData = await response.json();
 
         return rawData.content.map((rawSubmission: any) => this.transformToSubmission(rawSubmission));
