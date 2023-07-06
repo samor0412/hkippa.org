@@ -13,5 +13,9 @@ export const FIELD_NAME_SUBMISSION_KEY_MAP: Record<string, any> = {
     '指導老師 或 所屬的音樂中心 英文名字 English Name of Affiliation / Instructor': 'intructorName',
     '選擇比賽項目 Competition Class Selection': 'competitionName',
     '參加者 英文 全名 Full name of Participant (in English)': 'participantName',
-    'Time': 'time',
+    '日期/Date': 'date',
+    '報到時間/Reporting time': 'reportTime',
+    '比賽開場時間/Start time': 'startTime',
+    '完結時間/End time': 'endTime',
+    '地點/Venue': 'venue',
 }

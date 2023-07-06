@@ -6,5 +6,9 @@ export interface Submission {
     birthDate: string,
     instructorName: string
     competitionName: string,
-    time?: { datetime: string },
+    date?: { datetime: string },
+    reportTime?: string,
+    startTime?: string,
+    endTime?: string,
+    venue?: string,
 }
