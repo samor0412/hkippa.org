@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { Submission } from '../api/types/form'
 import ReactDateInputs from 'react-date-inputs';
 import dayjs from 'dayjs';
+import axios from 'axios';
 
 interface FormValues {
     participantName: string
@@ -22,14 +23,14 @@ export default function Home() {
         }
         try {
             setIsLoading(true)
-            const res = await fetch('/api/application_inquiry', {
-                method: 'POST',
-                body: JSON.stringify({
+            const res = await axios({
+                method: 'post', url: '/api/application_inquiry', data: {
                     ...formValues,
                     birthDate: dayjs(formValues.birthDate).format('YYYY-MM-DD')
-                }),
+                }, timeout: 5000
             })
-            const result = await res.json()
+
+            const result = await res.data
 
             if (!result.submissions) {
                 throw 'Something went wrong'
@@ -40,7 +41,6 @@ export default function Home() {
         } catch (e) {
             setIsError(true)
         } finally {
-            setIsError(false)
             setIsLoading(false)
         }
     }, [formValues, isLoading])
