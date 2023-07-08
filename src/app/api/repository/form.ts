@@ -16,13 +16,13 @@ export class FormRepository {
 
     async getSubmissionsByFormIds(formIds: string[]): Promise<Submission[]> {
         const cachedSubmission = await redisClient.hGet(SUBMISSIONS_REDIS_KEY, SUBMISSIONS_REDIS_FIELD)
-        console.log('%cform.ts line:14 cachedSubmission', 'color: #007acc;', cachedSubmission);
+        console.log('cachedSubmission from redis ', !!cachedSubmission);
 
         return cachedSubmission ? (JSON.parse(cachedSubmission) as Submission[]).filter(({ formId }) => formIds.includes(formId)) : [];
     }
 
     async saveSubmissions(submissions: Submission[]) {
-        console.log('%cform.ts line:20 saveSubmissions:', 'color: #007acc;', _map(submissions, 'participantName'));
+        console.log('saveSubmissions: ', _map(submissions, 'participantName').filter(Boolean));
         await redisClient.hSet(SUBMISSIONS_REDIS_KEY, { submissions: JSON.stringify(submissions) });
     }
 }
