@@ -1,13 +1,28 @@
-import { createClient } from 'redis';
+import { createClient, RedisClientType } from 'redis';
 
-const redisClient = createClient(process.env.REDIS_URL ? {
-    url: process.env.REDIS_URL,
-    // Below config is for the issue mentioned in https://github.com/redis/node-redis/issues/2205
-    disableOfflineQueue: true
-} : {});
+let redisClient: RedisClientType;
 
-redisClient.on("error", (error) => console.error(`Redis Client Error : ${error}`));
+const getRedisClient = async () => {
+    if (redisClient) {
+        return redisClient
+    }
 
-redisClient.connect().then(() => console.log("Redis Connected"));
+    redisClient = createClient(process.env.REDIS_URL ? {
+        url: process.env.REDIS_URL,
+        // Below config is for the issue mentioned in https://github.com/redis/node-redis/issues/2205
+        disableOfflineQueue: true,
+        pingInterval: 5 * 60 * 1000,
+    } : {});
 
-export { redisClient };
+    redisClient.on("error", (error) => console.error(`Redis Client Error : ${error}`));
+
+    console.log("Redis Connecting...");
+
+    await redisClient.connect()
+
+    console.log("Redis Connected");
+
+    return redisClient
+}
+
+export { getRedisClient };

@@ -1,7 +1,7 @@
 import { JotformService } from "../service/jotform";
 import { Submission } from "../types/form";
 import _map from 'lodash/map';
-import { redisClient } from "./redis";
+import { getRedisClient } from "./redis";
 
 
 const FORM_REDIS_KEY = 'form';
@@ -15,6 +15,7 @@ export class FormRepository {
     }
 
     async getSubmissionsByFormIds(formIds: string[]): Promise<Submission[]> {
+        const redisClient = await getRedisClient();
         const cachedSubmission = await redisClient.hGet(SUBMISSIONS_REDIS_KEY, SUBMISSIONS_REDIS_FIELD)
         console.log('cachedSubmission from redis ', !!cachedSubmission);
 
@@ -23,6 +24,7 @@ export class FormRepository {
 
     async saveSubmissions(submissions: Submission[]) {
         console.log('saveSubmissions: ', _map(submissions, 'participantName').filter(Boolean));
+        const redisClient = await getRedisClient();
         await redisClient.hSet(SUBMISSIONS_REDIS_KEY, { submissions: JSON.stringify(submissions) });
     }
 }
