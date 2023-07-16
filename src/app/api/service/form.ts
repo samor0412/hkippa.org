@@ -22,7 +22,7 @@ export class FormService {
         const submissions = await formRepository.getSubmissionsByFormIds(FORM_IDS);
 
         console.log('getSubmitions: filtering submission')
-        return submissions.filter((submission) => submission.participantName?.toLowerCase() === participantName?.toLowerCase() && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day'))
+        return submissions.filter((submission) => submission.participantName?.toLowerCase()?.trim() === participantName?.toLowerCase()?.trim() && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day'))
     }
 
     async syncForm() {
