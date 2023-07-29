@@ -7,16 +7,29 @@ import dayjs from 'dayjs';
 import axios from 'axios';
 
 interface FormValues {
-    participantName: string
+    participantNameEn: string
     birthDate?: Date
 }
 
+const TABLE_ITEM: Record<string, string> = {
+    'competitionName': '比賽 Competition',
+    'competitorNumber': '參賽編號 Competitor No.',
+    'participantNameEn': '參加者 英文名',
+    'participantNameZh': '參加者 中文 姓名',
+    'birthDate': '出生日期',
+    'competitionClass': '比賽項目 Competition Class',
+    'venue': '比賽場地/Competing Venue',
+    'date': '日期/Date',
+    'reportTime': '報到時間/Reporting Time',
+    'competitionTime': '比賽時間/Competition Time'
+}
+
 export default function Home() {
-    const [formValues, setFormValues] = useState<FormValues>({ participantName: '', })
+    const [formValues, setFormValues] = useState<FormValues>({ participantNameEn: '', })
     const [submissions, setSubmissions] = useState<Submission[] | null>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [isError, setIsError] = useState(false)
-    const isFilled = formValues.participantName && formValues.birthDate
+    const isFilled = formValues.participantNameEn && formValues.birthDate
     const onSubmit = useCallback(async () => {
         if (isLoading) {
             return false;
@@ -36,7 +49,7 @@ export default function Home() {
                 throw 'Something went wrong'
             }
 
-            setFormValues({ participantName: '' })
+            setFormValues({ participantNameEn: '' })
             setSubmissions(result.submissions)
         } catch (e) {
             setIsError(true)
@@ -74,11 +87,11 @@ export default function Home() {
                             <label>Name</label>
                             <input
                                 type="text"
-                                name="participantName"
+                                name="participantNameEn"
                                 onChange={(e) =>
                                     setFormValues((curr) => ({
                                         ...curr,
-                                        participantName: e.target.value,
+                                        participantNameEn: e.target.value,
                                     }))
                                 }
                             />
@@ -112,47 +125,19 @@ export default function Home() {
             ) : (
                 <>
                     <h1 className="my-8">Application submissions</h1>
-                    {submissions?.map(({ competitionName, date, reportTime, startTime, endTime, venue }, index) => (
+                    {submissions?.map((submission, index) => (
                         <table
                             key={index}
                             className="border-collapse border border-slate-500"
                         >
-                            <tr>
-                                <td className="border border-slate-700">
-                                    組別/Class:
-                                </td>
-                                <td className="border border-slate-700">{competitionName}</td>
-                            </tr>
-                            <tr>
-                                <td className="border border-slate-700">日期/Date:</td>
-                                <td className="border border-slate-700">
-                                    {date ? dayjs(date?.datetime).format('YYYY-MM-DD') : 'Assigning'}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td className="border border-slate-700">報到時間/Reporting time:</td>
-                                <td className="border border-slate-700">
-                                    {reportTime ? reportTime : 'Assigning'}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td className="border border-slate-700">比賽開場時間/Start time:</td>
-                                <td className="border border-slate-700">
-                                    {startTime ? startTime : 'Assigning'}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td className="border border-slate-700">完結時間/End time:</td>
-                                <td className="border border-slate-700">
-                                    {endTime ? endTime : 'Assigning'}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td className="border border-slate-700">地點/Venue:</td>
-                                <td className="border border-slate-700">
-                                    {venue ? venue : 'Assigning'}
-                                </td>
-                            </tr>
+                            {Object.entries(TABLE_ITEM).map(([fieldKey, fieldName]) => TABLE_ITEM[fieldKey] && (
+                                <tr key={fieldKey}>
+                                    <td className="border border-slate-700">
+                                        {fieldName}
+                                    </td>
+                                    <td className="border border-slate-700">{submission?.[fieldKey as keyof Submission]}</td>
+                                </tr>
+                            ))}
                         </table>
                     ))}
                     {submissions?.length === 0 && <h3> No result is found.</h3>}

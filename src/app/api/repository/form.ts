@@ -23,7 +23,7 @@ export class FormRepository {
     }
 
     async saveSubmissions(submissions: Submission[]) {
-        console.log('saveSubmissions: ', _map(submissions, 'participantName').filter(Boolean));
+        console.log('saveSubmissions: ', _map(submissions, 'participantNameEn').filter(Boolean));
         const redisClient = await getRedisClient();
         await redisClient.hSet(SUBMISSIONS_REDIS_KEY, { submissions: JSON.stringify(submissions) });
     }

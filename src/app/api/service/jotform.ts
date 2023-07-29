@@ -9,9 +9,8 @@ export class JotformService {
 
     async getSubmissionsByFormId(id: string): Promise<Submission[]> {
         // submission id is got by /form
-        const response = await fetch(`https://api.jotform.com/form/${id}/submissions?apiKey=${this.apiKey}&filter={"status":"ACTIVE"}&limit=1000`)
+        const response = await fetch(`https://api.jotform.com/form/${id}/submissions?apiKey=${this.apiKey}&limit=1000`)
         const rawData = await response.json();
-
         return rawData.content.map((rawSubmission: any) => this.transformToSubmission(rawSubmission));
     }
 
@@ -20,24 +19,17 @@ export class JotformService {
         const result = { formId: form_id } as Submission;
 
         // pass jotform value to key 
-        Object.entries(answers).forEach(([key, answer]) => {
-            const text = (answer as any)?.text
+        Object.entries(answers).forEach(([_, answer]) => {
+            const text = (answer as any)?.text?.trim()
             const value = (answer as any)?.answer;
 
-            if (key === '1') {
-                result.eventName = text;
-            } else if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text]) {
+            if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text]) {
                 result[FIELD_NAME_SUBMISSION_KEY_MAP[text] as keyof Submission] = value;
             } else {
                 return;
             }
 
         })
-        
-        // special data transformation
-        if (result.birthDate) {
-            result.birthDate = (result.birthDate as unknown as any).datetime;
-        }
 
         return result;
     }

@@ -1,14 +1,12 @@
 export interface Submission {
     formId: string
-    eventName: string
-    participantName: string
-    gender: 'M' | 'F'
+    competitionName: string
+    competitorNumber: string
+    participantNameEn: string
+    participantNameZh: string
     birthDate: string,
-    instructorName: string
-    competitionName: string,
-    date?: { datetime: string },
+    competitionClass: string,
+    date: string,
     reportTime?: string,
-    startTime?: string,
-    endTime?: string,
-    venue?: string,
+    competitionTime?: string,
 }
