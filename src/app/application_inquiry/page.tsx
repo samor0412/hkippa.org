@@ -125,25 +125,27 @@ export default function Home() {
             ) : (
                 <>
                     <h1 className="my-8">Application submissions</h1>
-                    {submissions?.map((submission, index) => (
-                        <table
-                            key={index}
-                            className="border-collapse border border-slate-500"
-                        >
-                            {Object.entries(TABLE_ITEM).map(([fieldKey, fieldName]) => TABLE_ITEM[fieldKey] && (
-                                <tr key={fieldKey}>
-                                    <td className="border border-slate-700">
-                                        {fieldName}
-                                    </td>
-                                    <td className="border border-slate-700">{submission?.[fieldKey as keyof Submission]}</td>
-                                </tr>
-                            ))}
-                        </table>
-                    ))}
+                    <div className='flex flex-col gap-14'>
+                        {submissions?.map((submission, index) => (
+                            <table
+                                key={index}
+                                className="border-collapse border border-slate-500"
+                            >
+                                {Object.entries(TABLE_ITEM).map(([fieldKey, fieldName]) => TABLE_ITEM[fieldKey] && (
+                                    <tr key={fieldKey}>
+                                        <td className="border border-slate-700">
+                                            {fieldName}
+                                        </td>
+                                        <td className="border border-slate-700">{submission?.[fieldKey as keyof Submission]}</td>
+                                    </tr>
+                                ))}
+                            </table>
+                        ))}
+                    </div>
                     {submissions?.length === 0 && <h3> No result is found.</h3>}
                     <button
                         onClick={clear}
-                        className="mx-auto my-3 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40"
+                        className="mx-auto my-5 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40"
                     >
                         Back
                     </button>
