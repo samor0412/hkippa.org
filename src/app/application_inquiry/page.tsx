@@ -12,16 +12,15 @@ interface FormValues {
 }
 
 const TABLE_ITEM: Record<string, string> = {
-    'competitionName': '比賽 Competition',
-    'competitorNumber': '參賽編號 Competitor No.',
-    'participantNameEn': '參加者 英文名',
-    'participantNameZh': '參加者 中文 姓名',
-    'birthDate': '出生日期',
-    'competitionClass': '比賽項目 Competition Class',
-    'venue': '比賽場地/Competing Venue',
-    'date': '日期/Date',
-    'reportTime': '報到時間/Reporting Time',
-    'competitionTime': '比賽時間/Competition Time'
+    'competitorNumber': '參賽編號\nCompetitor No.',
+    'participantNameEn': '參加者英文全名\nFull name of participant in English ',
+    'participantNameZh': '參加者中文全名\nFull name of participant in Chinese',
+    'birthDate': '出生日期\nDate of Birth',
+    'competitionClass': '比賽項目\nCompetition Class',
+    'venue': '比賽場地\nVenue',
+    'date': '比賽日期\nDate',
+    'reportTime': '報到時間\nReporting Time',
+    'competitionTime': '比賽時間\nCompetition Time'
 }
 
 export default function Home() {
@@ -81,10 +80,9 @@ export default function Home() {
         <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
             {!submissions ? (
                 <>
-                    <h1 className="my-8">Your Application</h1>
-                    <div className="flex flex-col justify-between gap-5">
+                    <div className="my-8 flex flex-col justify-between gap-5">
                         <div className="flex flex-col">
-                            <label>Name</label>
+                            <label>參加者英文全名<br />Full name of participant in English</label>
                             <input
                                 type="text"
                                 name="participantNameEn"
@@ -97,7 +95,7 @@ export default function Home() {
                             />
                         </div>
                         <div className="flex flex-col [&_input]:w-1/3">
-                            <label>Birth Date</label>
+                            <label>出生日期<br />Date of Birth</label>
                             <ReactDateInputs value={formValues.birthDate} onChange={(birthDate) => {
                                 if (birthDate) {
                                     setFormValues((curr) => ({
@@ -124,22 +122,24 @@ export default function Home() {
                 </>
             ) : (
                 <>
-                    <h1 className="my-8">Application submissions</h1>
-                    <div className='flex flex-col gap-14'>
+                    <div className='flex flex-col gap-14 my-8'>
                         {submissions?.map((submission, index) => (
-                            <table
-                                key={index}
-                                className="border-collapse border border-slate-500"
-                            >
-                                {Object.entries(TABLE_ITEM).map(([fieldKey, fieldName]) => TABLE_ITEM[fieldKey] && (
-                                    <tr key={fieldKey}>
-                                        <td className="border border-slate-700">
-                                            {fieldName}
-                                        </td>
-                                        <td className="border border-slate-700">{submission?.[fieldKey as keyof Submission]}</td>
-                                    </tr>
-                                ))}
-                            </table>
+                            <div key={index}>
+                                <h1 className="my-4">{submission.competitionName}</h1>
+                                <table
+                                    key={index}
+                                    className="border-collapse border border-slate-500 w-full"
+                                >
+                                    {Object.entries(TABLE_ITEM).map(([fieldKey, fieldName]) => TABLE_ITEM[fieldKey] && (
+                                        <tr key={fieldKey}>
+                                            <td className="border border-slate-700 whitespace-pre-line">
+                                                {fieldName}
+                                            </td>
+                                            <td className="border border-slate-700 whitespace-pre-line">{submission?.[fieldKey as keyof Submission]}</td>
+                                        </tr>
+                                    ))}
+                                </table>
+                            </div>
                         ))}
                     </div>
                     {submissions?.length === 0 && <h3> No result is found.</h3>}
