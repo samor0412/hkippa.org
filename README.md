@@ -18,17 +18,23 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
-## Learn More
+## Fly IO
 
-To learn more about Next.js, take a look at the following resources:
+### Deploy the App
+```bash
+fly deploy 
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Stop a machine
+```bash
+fly machine list # get the machine id
+fly machine stop <machine_id>
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+### Machine RAM
+The program needs at least 512GB RAM to operate. When hosting the web app, please run the command to raise machine
+RAM to 512GB.
+```bash
+fly scale memory 512
+fly scale memory 256 #  when stopping the application, turn it into 256GB to avoid extra cost when starting again
+```
