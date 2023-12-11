@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { FIELD_NAME_SUBMISSION_KEY_MAP } from "../constants";
 import { Submission } from "../types/form";
 
@@ -23,7 +24,9 @@ export class JotformService {
             const text = (answer as any)?.text?.trim()
             const value = (answer as any)?.answer;
 
-            if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text]) {
+            if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text] === 'date') {
+                result[FIELD_NAME_SUBMISSION_KEY_MAP[text] as keyof Submission] = dayjs(value).format("MMM D, YYYY");
+            } else if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text]) {
                 result[FIELD_NAME_SUBMISSION_KEY_MAP[text] as keyof Submission] = value;
             } else {
                 return;
