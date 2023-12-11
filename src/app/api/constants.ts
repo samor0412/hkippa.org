@@ -1,5 +1,5 @@
 export const FORMS = [
-    { name: '2023 樂詣音樂節 Beaux Arts Music Festival', id: '232089013342448' },
+    { name: '2023 精英鋼琴大獎賽', id: '233437847043459' },
 ]
 
 export const FORM_IDS = FORMS.map(form => form.id)
