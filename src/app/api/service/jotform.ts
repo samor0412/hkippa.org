@@ -12,7 +12,9 @@ export class JotformService {
         // submission id is got by /form
         const response = await fetch(`https://api.jotform.com/form/${id}/submissions?apiKey=${this.apiKey}&limit=1000`)
         const rawData = await response.json();
-        return rawData.content.map((rawSubmission: any) => this.transformToSubmission(rawSubmission));
+        return rawData.content
+            .filter((content: any) => content.status !== "DELETED")
+            .map((rawSubmission: any) => this.transformToSubmission(rawSubmission));
     }
 
     private transformToSubmission(data: any) {
