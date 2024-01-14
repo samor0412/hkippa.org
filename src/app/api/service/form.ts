@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { FORMS, FORM_IDS } from "../constants";
+import { COMPETITION_RESULT_FORM_IDS, COMPETITION_RESULT_FORMS, SUBMISSION_FORM_IDS, SUBMISSION_FORMS } from "../constants";
 import { FormRepository } from "../repository/form";
 import { JotformService } from "./jotform";
 
@@ -19,21 +19,40 @@ export class FormService {
         const formRepository = new FormRepository({ jotformService: this.jotformService });
 
         console.log('getSubmitions: get submission from repo with', { participantNameEn, birthDate })
-        const submissions = await formRepository.getSubmissionsByFormIds(FORM_IDS);
+        const submissions = await formRepository.getSubmissionsByFormIds(SUBMISSION_FORM_IDS);
 
         console.log('getSubmitions: filtering submission')
         return submissions.filter((submission) => submission.participantNameEn?.toLowerCase()?.trim() === participantNameEn?.toLowerCase()?.trim() && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day'))
     }
 
+    async getCompetitionResult({ participantNameEn, birthDate }: GetSubmitionProps) {
+        const formRepository = new FormRepository({ jotformService: this.jotformService });
+
+        console.log('getCompetitionResult: get submission from repo with', { participantNameEn, birthDate })
+        const competitionResults = await formRepository.getCompetitionResultsByFormIds(COMPETITION_RESULT_FORM_IDS);
+
+        console.log('getCompetitionResult: filtering submission', competitionResults)
+        return competitionResults.filter((competitionResult) => competitionResult.participantNameEn?.toLowerCase()?.trim() === participantNameEn?.toLowerCase()?.trim() && dayjs(competitionResult.birthDate).isSame(dayjs(birthDate), 'day'))
+    }
+
     async syncForm() {
         const formRepository = new FormRepository({ jotformService: this.jotformService });
 
-        const promises = []
-        for (const form of FORMS) {
-            promises.push(this.jotformService.getSubmissionsByFormId(form.id).then(submissions => submissions.map(submission => ({ ...submission, competitionName: form.name }))))
+        const submissionPromises = []
+        const competitionPromises = []
+        for (const form of SUBMISSION_FORMS) {
+            submissionPromises.push(this.jotformService.getSubmissionsByFormId(form.id).then(submissions => submissions.map(submission => ({ ...submission, competitionName: form.name }))))
         }
+        for (const form of COMPETITION_RESULT_FORMS) {
+            competitionPromises.push(this.jotformService.getCompetitionResultsByFormId(form.id).then(competitionResults => competitionResults.map(competitionResult => ({ ...competitionResult, competitionName: form.name }))))
+        }
+        
+        const submissions = (await Promise.all(submissionPromises)).flat()
+        const competitionResults = (await Promise.all(competitionPromises)).flat()
 
-        const submissions = (await Promise.all(promises)).flat()
-        formRepository.saveSubmissions(submissions);
+        Promise.all([
+            formRepository.saveSubmissions(submissions),
+            formRepository.saveCompetitionResults(competitionResults)
+        ])
     }
 }

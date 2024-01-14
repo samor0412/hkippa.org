@@ -48,7 +48,6 @@ export default function Home() {
                 throw 'Something went wrong'
             }
 
-            setFormValues({ participantNameEn: '' })
             setSubmissions(result.submissions)
         } catch (e) {
             setIsError(true)
@@ -86,6 +85,7 @@ export default function Home() {
                             <input
                                 type="text"
                                 name="participantNameEn"
+                                value={formValues.participantNameEn}
                                 onChange={(e) =>
                                     setFormValues((curr) => ({
                                         ...curr,
