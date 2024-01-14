@@ -16,7 +16,7 @@ const TABLE_ITEM: Record<string, { fieldType: 'text' | 'link', fieldName: string
     'competitorNumber': { fieldType: 'text', fieldName: '參賽編號\nCompetitor Number' },
     'participantNameEn': { fieldType: 'text', fieldName: '英文姓名\nEnglish Name' },
     'participantNameZh': { fieldType: 'text', fieldName: '中文姓名\nChinese Name' },
-    'mailAddress': { fieldType: 'text', fieldName: '郵寄地址\nMailing Address', remark: 'Please note that we will send the certificate and award (if there is) to this mailing address.  Please contact HKIPPA  (Whatsapp: 55432575) immidiately if your address is incorrect.\n請注意： 證書及獎項 (如有) 將會郵寄到這個地址; 如果地址不正確, 請立即跟HKIPPA (WhatsApp:55432575) 聯絡!' },
+    'mailAddress': { fieldType: 'text', fieldName: '郵寄地址\nMailing Address', remark: 'Please note that we will send the certificate and award (if there is) to this mailing address.  Please contact HKIPPA  (WhatsApp: 55432575) immidiately if your address is incorrect.\n請注意： 證書及獎項 (如有) 將會郵寄到這個地址; 如果地址不正確, 請立即跟HKIPPA (WhatsApp:55432575) 聯絡!' },
     'classCode': { fieldType: 'text', fieldName: '組別編號\nClass Code' },
     'competitionClass': { fieldType: 'text', fieldName: '組別名稱\nClass Name' },
     'award': { fieldType: 'text', fieldName: '獎項\nAward' },
