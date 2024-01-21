@@ -23,6 +23,6 @@ export interface CompetitionResult {
     award: string,
     mark: string,
     comment: string,
-    certificateLink: string,
     markSheetLink: string,
+    phoneNumber: string,
 }

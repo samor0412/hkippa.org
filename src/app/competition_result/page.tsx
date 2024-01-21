@@ -22,7 +22,7 @@ const TABLE_ITEM: Record<string, { fieldType: 'text' | 'link', fieldName: string
     'award': { fieldType: 'text', fieldName: '獎項\nAward' },
     'mark': { fieldType: 'text', fieldName: '分數\nMark' },
     'comment': { fieldType: 'text', fieldName: '評語\nComment' },
-    'certificateLink': { fieldType: 'link', fieldName: '下載證書\nDownload Certificate' },
+    'phone': { fieldType: 'text', fieldName: '電話\nMobile number', remark: 'Please contact HKIPPA  (WhatsApp: 55432575) immidiately if your address is incorrect.\n如果電話不正確, 請立即跟HKIPPA (WhatsApp:55432575) 聯絡!' },
     'markSheetLink': { fieldType: 'link', fieldName: '下載分紙\nDownload Mark Sheet' }
 }
 
