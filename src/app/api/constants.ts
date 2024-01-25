@@ -41,6 +41,6 @@ export const FIELD_NAME_COMPETITION_RESULT_KEY_MAP: Record<string, any> = {
     'Award': 'award',
     'Mark': 'mark',
     'Comment': 'comment',
-    'Mobile number': 'phone',
+    'Telephone Number': 'phone',
     'Mark Sheet': 'markSheetLink',
 }
