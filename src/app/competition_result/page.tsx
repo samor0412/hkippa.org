@@ -43,7 +43,7 @@ const TABLE_ITEM: Record<
   comment: { fieldType: 'text', fieldName: '評語\nComment' },
   phone: {
     fieldType: 'text',
-    fieldName: '電話\nMobile number',
+    fieldName: '電話\nTelephone Number',
     remark:
       'Please contact HKIPPA  (WhatsApp: 55432575) immidiately if your address is incorrect.\n如果電話不正確, 請立即跟HKIPPA (WhatsApp:55432575) 聯絡!',
   },
