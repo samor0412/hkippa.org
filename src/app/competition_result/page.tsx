@@ -13,7 +13,12 @@ interface FormValues {
 
 const TABLE_ITEM: Record<
   string,
-  { fieldType: 'text' | 'link'; fieldName: string; remark?: string | ReactElement, remarkWhen?: (value: any) => boolean }
+  {
+    fieldType: 'text' | 'link'
+    fieldName: string
+    remark?: string | ReactElement
+    remarkWhen?: (value: any) => boolean
+  }
 > = {
   competitorNumber: {
     fieldType: 'text',
@@ -29,15 +34,26 @@ const TABLE_ITEM: Record<
   },
   classCode: { fieldType: 'text', fieldName: '組別編號\nClass Code' },
   competitionClass: { fieldType: 'text', fieldName: '組別名稱\nClass Name' },
-  award: { 
+  award: {
     fieldType: 'text',
-    fieldName: '獎項\nAward', 
-    remark: 
-        <div>
-            如選擇用順豐站/智能櫃收件（包郵），請按<a href='https://form.jotform.com/240221027945045' target="_blank">此處</a>。<br/>
-            If you wish to pick up via SF Service Centre or SF Locker (paid by sender), please click <a href='https://form.jotform.com/240221027945045' target="_blank">here</a>.
-        </div>,
-    remarkWhen: (value) => ['1st Prize', '2nd Prize', '3rd Prize'].some(prize => prize === value)
+    fieldName: '獎項\nAward',
+    remark: (
+      <div>
+        如選擇用順豐站/智能櫃收件（包郵），請按
+        <a href="https://form.jotform.com/240221027945045" target="_blank">
+          此處
+        </a>
+        。<br />
+        If you wish to pick up via SF Service Centre or SF Locker (paid by
+        sender), please click{' '}
+        <a href="https://form.jotform.com/240221027945045" target="_blank">
+          here
+        </a>
+        .
+      </div>
+    ),
+    remarkWhen: (value) =>
+      ['1st Prize', '2nd Prize', '3rd Prize'].some((prize) => prize === value),
   },
   mark: { fieldType: 'text', fieldName: '分數\nMark' },
   comment: { fieldType: 'text', fieldName: '評語\nComment' },
@@ -182,7 +198,10 @@ export default function Home() {
                   className="border-collapse border border-slate-500 w-full"
                 >
                   {Object.entries(TABLE_ITEM).map(
-                    ([fieldKey, { fieldName, remark, fieldType, remarkWhen }]) =>
+                    ([
+                      fieldKey,
+                      { fieldName, remark, fieldType, remarkWhen },
+                    ]) =>
                       TABLE_ITEM[fieldKey] && (
                         <tr key={fieldKey}>
                           <td className="border border-slate-700 whitespace-pre-line">
@@ -211,13 +230,17 @@ export default function Home() {
                                   ]
                               }
                             })()}
-                            {remark && (!remarkWhen || remarkWhen(submission?.[fieldKey as keyof Submission])) && (
-                              <>
-                                <br />
-                                <br />
-                                <b className="text-sm">{remark}</b>
-                              </>
-                            )}
+                            {remark &&
+                              (!remarkWhen ||
+                                remarkWhen(
+                                  submission?.[fieldKey as keyof Submission]
+                                )) && (
+                                <>
+                                  <br />
+                                  <br />
+                                  <b className="text-sm">{remark}</b>
+                                </>
+                              )}
                           </td>
                         </tr>
                       )
