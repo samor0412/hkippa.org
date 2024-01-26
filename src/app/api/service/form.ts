@@ -35,7 +35,8 @@ export class FormService {
     console.log('getSubmitions: filtering submission')
     return submissions.filter(
       (submission) =>
-        this.getIsMatchName(submission.participantNameEn, participantNameEn) && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day')
+        this.getIsMatchName(submission.participantNameEn, participantNameEn) &&
+        dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day')
     )
   }
 
@@ -62,7 +63,10 @@ export class FormService {
     )
     return competitionResults.filter(
       (competitionResult) =>
-        this.getIsMatchName(competitionResult.participantNameEn, participantNameEn) && dayjs(competitionResult.birthDate).isSame(dayjs(birthDate), 'day')
+        this.getIsMatchName(
+          competitionResult.participantNameEn,
+          participantNameEn
+        ) && dayjs(competitionResult.birthDate).isSame(dayjs(birthDate), 'day')
     )
   }
 
@@ -111,7 +115,10 @@ export class FormService {
     return value.replace(/[-,]/g, ' ').toLowerCase()
   }
 
-  private getIsMatchName(target: string | null, source: string | null): boolean {
+  private getIsMatchName(
+    target: string | null,
+    source: string | null
+  ): boolean {
     if (!target || !source) return false
     return this.trimName(target) === this.trimName(source)
   }
