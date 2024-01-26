@@ -35,9 +35,7 @@ export class FormService {
     console.log('getSubmitions: filtering submission')
     return submissions.filter(
       (submission) =>
-        submission.participantNameEn?.toLowerCase()?.trim() ===
-          participantNameEn?.toLowerCase()?.trim() &&
-        dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day')
+        this.getIsMatchName(submission.participantNameEn, participantNameEn) && dayjs(submission.birthDate).isSame(dayjs(birthDate), 'day')
     )
   }
 
@@ -64,9 +62,7 @@ export class FormService {
     )
     return competitionResults.filter(
       (competitionResult) =>
-        competitionResult.participantNameEn?.toLowerCase()?.trim() ===
-          participantNameEn?.toLowerCase()?.trim() &&
-        dayjs(competitionResult.birthDate).isSame(dayjs(birthDate), 'day')
+        this.getIsMatchName(competitionResult.participantNameEn, participantNameEn) && dayjs(competitionResult.birthDate).isSame(dayjs(birthDate), 'day')
     )
   }
 
@@ -109,5 +105,14 @@ export class FormService {
       formRepository.saveSubmissions(submissions),
       formRepository.saveCompetitionResults(competitionResults),
     ])
+  }
+
+  private trimName(value: string): string {
+    return value.replace(/[-,]/g, ' ').toLowerCase()
+  }
+
+  private getIsMatchName(target: string | null, source: string | null): boolean {
+    if (!target || !source) return false
+    return this.trimName(target) === this.trimName(source)
   }
 }
