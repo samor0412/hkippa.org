@@ -112,7 +112,7 @@ export class FormService {
   }
 
   private trimName(value: string): string {
-    return value.replace(/[-,]/g, ' ').toLowerCase()
+    return value.replace(/[-,]/g, ' ').toLowerCase().trim()
   }
 
   private getIsMatchName(
