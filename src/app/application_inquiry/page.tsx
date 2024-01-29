@@ -82,6 +82,17 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
+      <Image
+        className="self-center"
+        src="/logo.png"
+        alt="HKIPPA"
+        width={180}
+        height={37}
+        priority
+      />
+      <h4>
+        <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
+      </h4>
       {!submissions ? (
         <>
           <div className="my-8 flex flex-col justify-between gap-5">
