@@ -26,12 +26,6 @@ const TABLE_ITEM: Record<
   },
   participantNameEn: { fieldType: 'text', fieldName: '英文姓名\nEnglish Name' },
   participantNameZh: { fieldType: 'text', fieldName: '中文姓名\nChinese Name' },
-  mailAddress: {
-    fieldType: 'text',
-    fieldName: '郵寄地址\nMailing Address',
-    remark:
-      'Please note that we will send the certificate and award (if there is) to this mailing address.  Please contact HKIPPA  (WhatsApp: 55432575) immidiately if your address is incorrect.\n請注意： 證書及獎項 (如有) 將會郵寄到這個地址; 如果地址不正確, 請立即跟HKIPPA (WhatsApp:55432575) 聯絡!',
-  },
   classCode: { fieldType: 'text', fieldName: '組別編號\nClass Code' },
   competitionClass: { fieldType: 'text', fieldName: '組別名稱\nClass Name' },
   award: {
@@ -56,13 +50,6 @@ const TABLE_ITEM: Record<
       ['1st Prize', '2nd Prize', '3rd Prize'].some((prize) => prize === value),
   },
   mark: { fieldType: 'text', fieldName: '分數\nMark' },
-  comment: { fieldType: 'text', fieldName: '評語\nComment' },
-  phone: {
-    fieldType: 'text',
-    fieldName: '電話\nTelephone Number',
-    remark:
-      'Please contact HKIPPA  (WhatsApp: 55432575) immidiately if your address is incorrect.\n如果電話不正確, 請立即跟HKIPPA (WhatsApp:55432575) 聯絡!',
-  },
   markSheetLink: {
     fieldType: 'link',
     fieldName: '下載分紙\nDownload Mark Sheet',
@@ -192,7 +179,17 @@ export default function Home() {
           <div className="flex flex-col gap-14 my-8">
             {submissions?.map((submission, index) => (
               <div key={index}>
-                <h1 className="my-4">{submission.competitionName}</h1>
+                <h4>
+                  <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
+                </h4>
+                <h1 className="my-6 whitespace-pre-line">
+                  {submission.competitionName}
+                </h1>
+                <h3 className="my-4">
+                  賽果公布
+                  <br />
+                  Result Announcement
+                </h3>
                 <table
                   key={index}
                   className="border-collapse border border-slate-500 w-full"

@@ -4,7 +4,10 @@ export const SUBMISSION_FORMS = [
 export const SUBMISSION_FORM_IDS = SUBMISSION_FORMS.map((form) => form.id)
 
 export const COMPETITION_RESULT_FORMS = [
-  { name: '2023 精英鋼琴大獎賽', id: '240244076951455' },
+  {
+    name: '精英鋼琴大獎賽-錄影比賽\nPiano Competition for Elite Performers- Video Competition',
+    id: '240244076951455',
+  },
 ]
 export const COMPETITION_RESULT_FORM_IDS = COMPETITION_RESULT_FORMS.map(
   (form) => form.id
