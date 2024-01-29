@@ -116,6 +116,17 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
+      <Image
+        className="self-center"
+        src="/logo.png"
+        alt="HKIPPA"
+        width={180}
+        height={37}
+        priority
+      />
+      <h4>
+        <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
+      </h4>
       {!submissions ? (
         <>
           <div className="my-8 flex flex-col justify-between gap-5">
@@ -179,9 +190,6 @@ export default function Home() {
           <div className="flex flex-col gap-14 my-8">
             {submissions?.map((submission, index) => (
               <div key={index}>
-                <h4>
-                  <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
-                </h4>
                 <h1 className="my-6 whitespace-pre-line">
                   {submission.competitionName}
                 </h1>
@@ -213,7 +221,7 @@ export default function Home() {
                                       target="_blank"
                                       href={
                                         submission?.[
-                                          fieldKey as keyof Submission
+                                        fieldKey as keyof Submission
                                         ]
                                       }
                                     >
