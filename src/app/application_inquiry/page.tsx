@@ -5,6 +5,7 @@ import { Submission } from '../api/types/form'
 import ReactDateInputs from 'react-date-inputs'
 import dayjs from 'dayjs'
 import axios from 'axios'
+import { COMPETITION_RESULT_FORMS } from '../api/constants'
 
 interface FormValues {
   participantNameEn: string
@@ -24,6 +25,7 @@ const TABLE_ITEM: Record<string, string> = {
 }
 
 export default function Home() {
+  const competitionName = COMPETITION_RESULT_FORMS[0].name
   const [formValues, setFormValues] = useState<FormValues>({
     participantNameEn: '',
   })
@@ -86,13 +88,14 @@ export default function Home() {
         className="self-center"
         src="/logo.png"
         alt="HKIPPA"
-        width={180}
-        height={37}
+        width={140}
+        height={20}
         priority
       />
-      <h4>
+      <h6 className="text-sm">
         <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
-      </h4>
+      </h6>
+      <h1 className="my-6 whitespace-pre-line">{competitionName}</h1>
       {!submissions ? (
         <>
           <div className="my-8 flex flex-col justify-between gap-5">
@@ -156,7 +159,6 @@ export default function Home() {
           <div className="flex flex-col gap-14 my-8">
             {submissions?.map((submission, index) => (
               <div key={index}>
-                <h1 className="my-4">{submission.competitionName}</h1>
                 <table
                   key={index}
                   className="border-collapse border border-slate-500 w-full"

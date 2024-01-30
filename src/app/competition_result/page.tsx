@@ -5,6 +5,7 @@ import { Submission } from '../api/types/form'
 import ReactDateInputs from 'react-date-inputs'
 import dayjs from 'dayjs'
 import axios from 'axios'
+import { COMPETITION_RESULT_FORMS } from '../api/constants'
 
 interface FormValues {
   participantNameEn: string
@@ -33,21 +34,13 @@ const TABLE_ITEM: Record<
     fieldName: '獎項\nAward',
     remark: (
       <div>
-        如選擇用順豐站/智能櫃收件（包郵），請按
-        <a href="https://form.jotform.com/240221027945045" target="_blank">
-          此處
-        </a>
-        。<br />
-        If you wish to pick up via SF Service Centre or SF Locker (paid by
-        sender), please click{' '}
-        <a href="https://form.jotform.com/240221027945045" target="_blank">
-          here
-        </a>
-        .
+        分紙、證書及獎項(獎座/獎牌)將會以順豐到付形式或其他方式於大約四星期內寄出。
+        <br />
+        Mark sheets, certificates and trophies/medals will be delivered through
+        SF Express (delivery fee to be paid by receivers) or other mailing
+        methods in about 4 weeks.
       </div>
     ),
-    remarkWhen: (value) =>
-      ['1st Prize', '2nd Prize', '3rd Prize'].some((prize) => prize === value),
   },
   mark: { fieldType: 'text', fieldName: '分數\nMark' },
   markSheetLink: {
@@ -57,6 +50,7 @@ const TABLE_ITEM: Record<
 }
 
 export default function Home() {
+  const competitionName = COMPETITION_RESULT_FORMS[0].name
   const [formValues, setFormValues] = useState<FormValues>({
     participantNameEn: '',
   })
@@ -120,13 +114,19 @@ export default function Home() {
         className="self-center"
         src="/logo.png"
         alt="HKIPPA"
-        width={180}
-        height={37}
+        width={140}
+        height={20}
         priority
       />
-      <h4>
+      <h6 className="text-sm">
         <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
-      </h4>
+      </h6>
+      <h1 className="my-6 whitespace-pre-line">{competitionName}</h1>
+      <h3>
+        賽果公布
+        <br />
+        Result Announcement
+      </h3>
       {!submissions ? (
         <>
           <div className="my-8 flex flex-col justify-between gap-5">
@@ -190,14 +190,6 @@ export default function Home() {
           <div className="flex flex-col gap-14 my-8">
             {submissions?.map((submission, index) => (
               <div key={index}>
-                <h1 className="my-6 whitespace-pre-line">
-                  {submission.competitionName}
-                </h1>
-                <h3 className="my-4">
-                  賽果公布
-                  <br />
-                  Result Announcement
-                </h3>
                 <table
                   key={index}
                   className="border-collapse border border-slate-500 w-full"
@@ -221,7 +213,7 @@ export default function Home() {
                                       target="_blank"
                                       href={
                                         submission?.[
-                                        fieldKey as keyof Submission
+                                          fieldKey as keyof Submission
                                         ]
                                       }
                                     >
