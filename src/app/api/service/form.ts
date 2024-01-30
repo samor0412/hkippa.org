@@ -2,11 +2,10 @@ import dayjs from 'dayjs'
 import {
   COMPETITION_RESULT_FORM_IDS,
   COMPETITION_RESULT_FORMS,
-  SUBMISSION_FORM_IDS,
-  SUBMISSION_FORMS,
 } from '../constants'
 import { FormRepository } from '../repository/form'
 import { JotformService } from './jotform'
+import { StriapiRepository } from '../repository/striapi'
 
 interface GetSubmitionProps {
   participantNameEn: string
@@ -29,8 +28,12 @@ export class FormService {
       participantNameEn,
       birthDate,
     })
-    const submissions =
-      await formRepository.getSubmissionsByFormIds(SUBMISSION_FORM_IDS)
+    const striapiRepository = new StriapiRepository()
+    const submissionForms = await striapiRepository.getSubmissionForms()
+    const formIds = submissionForms.map((form) => form.jotformId)
+    console.log('getSubmitions: formIds', formIds)
+
+    const submissions = await formRepository.getSubmissionsByFormIds(formIds)
 
     console.log('getSubmitions: filtering submission')
     return submissions.filter(
@@ -74,13 +77,16 @@ export class FormService {
     const formRepository = new FormRepository({
       jotformService: this.jotformService,
     })
+    const striapiRepository = new StriapiRepository()
+    const submissionForms = await striapiRepository.getSubmissionForms()
+    console.log('syncForm: submissionForms', submissionForms)
 
     const submissionPromises = []
     const competitionPromises = []
-    for (const form of SUBMISSION_FORMS) {
+    for (const form of submissionForms) {
       submissionPromises.push(
         this.jotformService
-          .getSubmissionsByFormId(form.id)
+          .getSubmissionsByFormId(form.jotformId)
           .then((submissions) =>
             submissions.map((submission) => ({
               ...submission,
