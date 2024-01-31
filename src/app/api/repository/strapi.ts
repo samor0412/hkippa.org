@@ -1,13 +1,13 @@
-import { striapiAxiosInstance } from '../common/axios'
+import { strapiAxiosInstance } from '../common/axios'
 
 type SubmissionForm = { jotformId: string; name: string }
 type SubmissionFormData = {
   id: string
   attributes: SubmissionForm
 }
-export class StriapiRepository {
+export class StrapiRepository {
   async getSubmissionForms() {
-    const response = await striapiAxiosInstance.get<{
+    const response = await strapiAxiosInstance.get<{
       data: SubmissionFormData[]
     }>('/submission-forms')
     const submissionForms = response.data.data.map((row) => row.attributes)
