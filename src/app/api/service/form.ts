@@ -5,7 +5,7 @@ import {
 } from '../constants'
 import { FormRepository } from '../repository/form'
 import { JotformService } from './jotform'
-import { StriapiRepository } from '../repository/striapi'
+import { StrapiRepository } from '../repository/strapi'
 
 interface GetSubmitionProps {
   participantNameEn: string
@@ -28,8 +28,8 @@ export class FormService {
       participantNameEn,
       birthDate,
     })
-    const striapiRepository = new StriapiRepository()
-    const submissionForms = await striapiRepository.getSubmissionForms()
+    const strapiRepository = new StrapiRepository()
+    const submissionForms = await strapiRepository.getSubmissionForms()
     const formIds = submissionForms.map((form) => form.jotformId)
     console.log('getSubmitions: formIds', formIds)
 
@@ -77,8 +77,8 @@ export class FormService {
     const formRepository = new FormRepository({
       jotformService: this.jotformService,
     })
-    const striapiRepository = new StriapiRepository()
-    const submissionForms = await striapiRepository.getSubmissionForms()
+    const strapiRepository = new StrapiRepository()
+    const submissionForms = await strapiRepository.getSubmissionForms()
     console.log('syncForm: submissionForms', submissionForms)
 
     const submissionPromises = []
