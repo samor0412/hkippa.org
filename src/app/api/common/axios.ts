@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-export const striapiAxiosInstance = axios.create({
-  baseURL: process.env.STRIAPI_URL,
+export const strapiAxiosInstance = axios.create({
+  baseURL: process.env.STRAPI_URL,
   timeout: 1000,
   headers: {
-    Authorization: `bearer ${process.env.STRIAPI_ACCESS_TOKEN}`,
+    Authorization: `bearer ${process.env.STRAPI_ACCESS_TOKEN}`,
   },
 })

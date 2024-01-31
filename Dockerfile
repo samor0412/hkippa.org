@@ -21,16 +21,6 @@ RUN yarn build
 # If using npm comment out above and use below instead
 # RUN npm run build
 
-
-# striapi
-FROM node:18-alpine AS striapi-builder
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-COPY ./striapi .
-RUN yarn install --frozen-lockfile
-ENV NEXT_TELEMETRY_DISABLED 1
-RUN yarn build
-
 # Production image, copy all the files and run next
 FROM node:16-alpine AS runner
 WORKDIR /app
@@ -42,8 +32,10 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --chown=nextjs:nodejs --from=builder /app ./
-COPY --chown=nextjs:nodejs --from=striapi-builder /app ./striapi
 
 USER nextjs
 
-CMD ["yarn", "start", "&", "cd striapi && yarn start"]
+CMD ["yarn", "start"]
+
+# If using npm comment out above and use below instead
+# CMD ["npm", "run", "start"]
