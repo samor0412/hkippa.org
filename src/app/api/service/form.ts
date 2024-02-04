@@ -86,7 +86,7 @@ export class FormService {
     for (const form of submissionForms) {
       submissionPromises.push(
         this.jotformService
-          .getSubmissionsByFormId(form.jotformId)
+          .getSubmissionsByFormId(form.jotformId, form.sheetColumnMap)
           .then((submissions) =>
             submissions.map((submission) => ({
               ...submission,

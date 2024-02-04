@@ -1,6 +1,10 @@
 import { strapiAxiosInstance } from '../common/axios'
 
-type SubmissionForm = { jotformId: string; name: string }
+type SubmissionForm = {
+  jotformId: string
+  name: string
+  sheetColumnMap: Record<string, any>
+}
 type SubmissionFormData = {
   id: string
   attributes: SubmissionForm

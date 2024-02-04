@@ -1,8 +1,5 @@
 import dayjs from 'dayjs'
-import {
-  FIELD_NAME_COMPETITION_RESULT_KEY_MAP,
-  FIELD_NAME_SUBMISSION_KEY_MAP,
-} from '../constants'
+import { FIELD_NAME_COMPETITION_RESULT_KEY_MAP } from '../constants'
 import { CompetitionResult, Submission } from '../types/form'
 
 export class JotformService {
@@ -11,7 +8,10 @@ export class JotformService {
     this.apiKey = apiKey
   }
 
-  async getSubmissionsByFormId(id: string): Promise<Submission[]> {
+  async getSubmissionsByFormId(
+    id: string,
+    columnMap: Record<string, any>
+  ): Promise<Submission[]> {
     // submission id is got by /form
     const response = await fetch(
       `https://api.jotform.com/form/${id}/submissions?apiKey=${this.apiKey}&limit=1000`
@@ -19,10 +19,12 @@ export class JotformService {
     const rawData = await response.json()
     return rawData.content
       .filter((content: any) => content.status !== 'DELETED')
-      .map((rawSubmission: any) => this.transformToSubmission(rawSubmission))
+      .map((rawSubmission: any) =>
+        this.transformToSubmission(rawSubmission, columnMap)
+      )
   }
 
-  private transformToSubmission(data: any) {
+  private transformToSubmission(data: any, columnMap: Record<string, any>) {
     const { answers, form_id } = data
     const result = { formId: form_id } as Submission
 
@@ -31,11 +33,11 @@ export class JotformService {
       const text = (answer as any)?.text?.trim()
       const value = (answer as any)?.answer
 
-      if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text] === 'date') {
-        result[FIELD_NAME_SUBMISSION_KEY_MAP[text] as keyof Submission] =
+      if (value && columnMap[text] === 'date') {
+        result[columnMap[text] as keyof Submission] =
           dayjs(value).format('MMM D, YYYY')
-      } else if (value && FIELD_NAME_SUBMISSION_KEY_MAP[text]) {
-        result[FIELD_NAME_SUBMISSION_KEY_MAP[text] as keyof Submission] = value
+      } else if (value && columnMap[text]) {
+        result[columnMap[text] as keyof Submission] = value
       } else {
         return
       }
