@@ -12,7 +12,7 @@ const getRedisClient = async () => {
       ? {
           url: process.env.REDIS_URL,
           // Below config is for the issue mentioned in https://github.com/redis/node-redis/issues/2205
-          disableOfflineQueue: true,
+          disableOfflineQueue: false,
           pingInterval: 5 * 60 * 1000,
         }
       : {}
