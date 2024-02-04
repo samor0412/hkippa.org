@@ -1,0 +1,49 @@
+# docker-compose.yml
+version: '2'
+
+services:
+  web:
+    build:
+    # build from Dockerfile
+      context: ./hkippa-application-inquiry
+      dockerfile: Dockerfile
+    ports:
+     - "8080:8080"
+    volumes:
+     - .:/code
+    env_file:
+      - ./hkippa-application-inquiry/.env.local
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - STRAPI_URL=http://strapi:1337/api
+    sysctls:
+      - net.ipv4.tcp_keepalive_time=200
+
+  postgres:
+    image: postgres
+    ports:
+     - 5432:5432
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=strapi
+    volumes:
+      - ./.data/postgres:/var/lib/postgresql/data
+  strapi:
+    build:
+    # build from Dockerfile
+      context: ./strapi
+      dockerfile: Dockerfile
+    volumes:
+      - "./.data/strapi/public/uploads:/app/public/uploads"
+    ports:
+     - "1337:1337"
+    environment:
+      - DATABASE_HOST=postgres
+      - DATABASE_USERNAME=postgres
+      - DATABASE_PASSWORD=postgres
+      - DATABASE_NAME=strapi
+  redis:
+    image: redis
+    command: ["redis-server", "--bind", "redis", "--port", "6379"]
+    ports:
+      - 6379:6379

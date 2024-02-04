@@ -1,0 +1,6 @@
+[submodule "hkippa-inquiry"]
+	path = hkippa-inquiry
+	url = https://github.com/samor0412/hkippa-inquiry.git
+[submodule "hkippa-strapi"]
+	path = hkippa-strapi
+	url = git@github.com:samor0412/hkippa-strapi.git
