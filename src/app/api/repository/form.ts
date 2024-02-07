@@ -3,9 +3,9 @@ import { CompetitionResult, Submission } from '../types/form'
 import _map from 'lodash/map'
 import { getRedisClient } from './redis'
 
-const FORM_REDIS_KEY = 'form'
-const SUBMISSIONS_REDIS_KEY = `${FORM_REDIS_KEY}:all_submissions`
-const SUBMISSIONS_REDIS_FIELD = `submissions`
+const FORM_REDIS_KEY = 'strapi'
+const SUBMISSIONS_REDIS_KEY = `${FORM_REDIS_KEY}:all_applicants`
+const SUBMISSIONS_REDIS_FIELD = `applicants`
 
 const COMPETITION_RESULT_REDIS_KEY = `${FORM_REDIS_KEY}:all_competition_results`
 const COMPETITION_RESULT_REDIS_FIELD = `results`

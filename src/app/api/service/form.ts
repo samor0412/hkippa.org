@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import {
   COMPETITION_RESULT_FORM_IDS,
   COMPETITION_RESULT_FORMS,
+  SUBMISSION_FORMS,
 } from '../constants'
 import { FormRepository } from '../repository/form'
 import { JotformService } from './jotform'
@@ -77,8 +78,9 @@ export class FormService {
     const formRepository = new FormRepository({
       jotformService: this.jotformService,
     })
-    const strapiRepository = new StrapiRepository()
-    const submissionForms = await strapiRepository.getSubmissionForms()
+    // const strapiRepository = new StrapiRepository()
+    // const submissionForms = await strapiRepository.getSubmissionForms()
+    const submissionForms = SUBMISSION_FORMS
     console.log('syncForm: submissionForms', submissionForms)
 
     const submissionPromises = []
@@ -86,7 +88,7 @@ export class FormService {
     for (const form of submissionForms) {
       submissionPromises.push(
         this.jotformService
-          .getSubmissionsByFormId(form.jotformId, form.sheetColumnMap)
+          .getSubmissionsByFormId(form.formId, form.sheetColumnMap)
           .then((submissions) =>
             submissions.map((submission) => ({
               ...submission,
