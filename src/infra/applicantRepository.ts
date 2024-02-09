@@ -1,5 +1,6 @@
-import { ApplicantRepository as ApplicantRepositoryInterface } from '@/domain/interfaces/repositories/get_applicant'
+import { ApplicantRepository as ApplicantRepositoryInterface } from '@/domain/interfaces/repositories/applicant'
 import { Applicant as ApplicantModel } from '@/domain/model/Applicant'
+import { Application as ApplicationModel } from '@/domain/model/Application'
 import { RedisClientType } from 'redis'
 import { Strapi } from './strapi'
 import dayjs from 'dayjs'
@@ -21,22 +22,14 @@ interface Applicant {
 }
 
 export class ApplicantRepository implements ApplicantRepositoryInterface {
-  constructor(
-    private redisClient: RedisClientType,
-    private strapi: Strapi = new Strapi()
-  ) {}
+  constructor(private redisClient: RedisClientType) {}
 
   async getApplicants(
     participantNameEn: string,
     birthDate: Date,
-    formId: string
+    application: ApplicationModel
   ): Promise<ApplicantModel[]> {
-    const application = await this.strapi.getApplicationByFormId(formId)
-
-    if (!application) {
-      return []
-    }
-
+    const { formId } = application
     const cachedApplicants = await this.redisClient.hGet(
       APPLICANT_REDIS_KEY,
       APPLICANT_REDIS_FIELD

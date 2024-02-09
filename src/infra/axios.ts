@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 export const strapiAxiosInstance = axios.create({
   baseURL: process.env.STRAPI_URL,
@@ -7,3 +7,11 @@ export const strapiAxiosInstance = axios.create({
     Authorization: `bearer ${process.env.STRAPI_ACCESS_TOKEN}`,
   },
 })
+
+export const axioErrorHandling = (error: AxiosError): never => {
+  const err = new Error(`
+  Error code: ${error.code}
+  Error message: ${error.message}
+  `)
+  throw err
+}
