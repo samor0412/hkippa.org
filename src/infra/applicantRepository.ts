@@ -2,7 +2,6 @@ import { ApplicantRepository as ApplicantRepositoryInterface } from '@/domain/in
 import { Applicant as ApplicantModel } from '@/domain/model/Applicant'
 import { Application as ApplicationModel } from '@/domain/model/Application'
 import { RedisClientType } from 'redis'
-import { Strapi } from './strapi'
 import dayjs from 'dayjs'
 import { jotformAxiosInstance } from './jotform'
 

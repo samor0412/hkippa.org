@@ -6,11 +6,19 @@ type Data<T> = {
   attributes: T
 }
 
+interface Competition {
+  name: string
+  formId: string
+  sheetColumnMap: Record<string, any>
+}
+
 interface Application {
   name: string
   formId: string
   sheetColumnMap: Record<string, string>
-  competition: { data: Data<{ name: string }> }
+  competition: {
+    data: Data<Competition>
+  }
 }
 
 export class Strapi {
@@ -20,12 +28,14 @@ export class Strapi {
     const response = await strapiAxiosInstance.get<{
       data: Data<Application>[]
     }>(`/competition-applications?filters[formId][$eq]=${formId}&populate=*`)
-    const result = response.data?.data?.[0].attributes
+    const result = response.data?.data?.[0]?.attributes
 
     if (result) {
       console.log('%cStrapi.ts line:26 result', 'color: #007acc;', result)
       const competition = new CompetitionModel(
-        result.competition.data.attributes.name
+        result.competition.data.attributes.name,
+        result.competition.data.attributes.formId,
+        result.competition.data.attributes.sheetColumnMap
       )
       const { formId, sheetColumnMap } = result
       return new ApplicationModel(competition, formId, sheetColumnMap)
@@ -41,10 +51,49 @@ export class Strapi {
       response.data?.data?.map?.((row) => {
         const data = row.attributes
         const competition = new CompetitionModel(
-          data.competition.data.attributes.name
+          data.competition.data.attributes.name,
+          data.competition.data.attributes.formId,
+          data.competition.data.attributes.sheetColumnMap
         )
         const { formId, sheetColumnMap } = data
         return new ApplicationModel(competition, formId, sheetColumnMap)
+      }) || []
+    )
+  }
+
+  async getCompetitionByFormId(
+    formId: string
+  ): Promise<CompetitionModel | null> {
+    const response = await strapiAxiosInstance.get<{
+      data: Data<Competition>[]
+    }>(`/competitions?filters[formId][$eq]=${formId}&populate=*`)
+    const result = response.data?.data?.[0]?.attributes
+
+    if (result) {
+      console.log('%cStrapi.ts line:26 result', 'color: #007acc;', result)
+      const competition = new CompetitionModel(
+        result.name,
+        result.formId,
+        result.sheetColumnMap
+      )
+      return competition
+    }
+    return null
+  }
+
+  async getAllCompetitions(): Promise<CompetitionModel[]> {
+    const response = await strapiAxiosInstance.get<{
+      data: Data<Competition>[]
+    }>(`/competitions?populate=*`)
+    return (
+      response.data?.data?.map?.((row) => {
+        const data = row.attributes
+        const competition = new CompetitionModel(
+          data.name,
+          data.formId,
+          data.sheetColumnMap
+        )
+        return competition
       }) || []
     )
   }
