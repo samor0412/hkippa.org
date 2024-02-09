@@ -4,10 +4,10 @@ import { Application as ApplicationModel } from '@/domain/model/Application'
 import { RedisClientType } from 'redis'
 import { Strapi } from './strapi'
 import dayjs from 'dayjs'
+import { jotformAxiosInstance } from './jotform'
 
 const FORM_REDIS_KEY = 'strapi'
-const APPLICANT_REDIS_KEY = `${FORM_REDIS_KEY}:all_applicants`
-const APPLICANT_REDIS_FIELD = `applicants`
+const APPLICANT_REDIS_KEY = `${FORM_REDIS_KEY}:applicants`
 
 interface Applicant {
   formId: string
@@ -21,10 +21,15 @@ interface Applicant {
   competitionTime: string
 }
 
+interface JotformRow {
+  form_id: string
+  answers: Record<string, { text?: string; answer?: any }>
+}
+
 export class ApplicantRepository implements ApplicantRepositoryInterface {
   constructor(private redisClient: RedisClientType) {}
 
-  async getApplicants(
+  async getAll(
     participantNameEn: string,
     birthDate: Date,
     application: ApplicationModel
@@ -32,7 +37,7 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
     const { formId } = application
     const cachedApplicants = await this.redisClient.hGet(
       APPLICANT_REDIS_KEY,
-      APPLICANT_REDIS_FIELD
+      application.formId
     )
     console.log('cached applicants from redis: ', !!cachedApplicants)
 
@@ -70,6 +75,27 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
     return []
   }
 
+  async syncFromExternalSource(application: ApplicationModel): Promise<void> {
+    const form = await jotformAxiosInstance.get(
+      `/form/${application.formId}/submissions?apiKey=${
+        process.env.JOTFORM_API || ''
+      }&limit=1000`
+    )
+    const applicants: Applicant[] = form.data.content
+      .filter((content: any) => content.status !== 'DELETED')
+      .map((jotformRow: any) =>
+        this.transformJotformRowToApplicants(
+          jotformRow,
+          application.sheetColumnMap
+        )
+      )
+
+    console.log(`save applicants with size ${applicants.length} to redis`)
+    await this.redisClient.hSet(APPLICANT_REDIS_KEY, {
+      [application.formId]: JSON.stringify(applicants),
+    })
+  }
+
   private trimName(value: string): string {
     return value
       .replace(/[-,]/g, ' ')
@@ -84,5 +110,29 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
   ): boolean {
     if (!target || !source) return false
     return this.trimName(target) === this.trimName(source)
+  }
+
+  private transformJotformRowToApplicants(
+    data: JotformRow,
+    columnMap: ApplicationModel['sheetColumnMap']
+  ): Applicant | null {
+    const { answers, form_id } = data
+    const result = { formId: form_id } as Applicant
+
+    // pass jotform value to key
+    Object.entries(answers).forEach(([_, answer]) => {
+      const key = answer?.text?.trim() || ''
+      const value = answer?.answer
+
+      if (!value) {
+        return null
+      } else if (columnMap[key] === 'date') {
+        result[columnMap[key] as keyof Applicant] =
+          dayjs(value).format('MMM D, YYYY')
+      } else if (columnMap[key]) {
+        result[columnMap[key] as keyof Applicant] = value
+      }
+    })
+    return result
   }
 }

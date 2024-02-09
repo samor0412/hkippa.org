@@ -1,5 +1,6 @@
 import { Application } from '@/domain/model/Application'
 
 export interface ApplicationRepository {
-  getApplicationByFormId(formId: string): Promise<Application | null>
+  getByFormId(formId: string): Promise<Application | null>
+  getAll(): Promise<Application[]>
 }

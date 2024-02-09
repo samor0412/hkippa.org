@@ -36,7 +36,7 @@ export class Strapi {
   async getAllApplications(): Promise<ApplicationModel[]> {
     const response = await strapiAxiosInstance.get<{
       data: Data<Application>[]
-    }>(`/competition-application&populate=*`)
+    }>(`/competition-applications?populate=*`)
     return (
       response.data?.data?.map?.((row) => {
         const data = row.attributes
