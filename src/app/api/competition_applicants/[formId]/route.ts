@@ -3,6 +3,7 @@ import { getRedisClient } from '../../repository/redis'
 import { GetApplicants } from '@/domain/use_cases/get_applicants'
 import { ApplicantRepository } from '@/infra/applicantRepository'
 import dayjs from 'dayjs'
+import { ApplicationRepository } from '@/infra/applicationRepository'
 
 interface ApplicantDTO {
   competitorNumber: string
@@ -34,7 +35,11 @@ export async function GET(
 
   const redisClient = await getRedisClient()
   const applicantRepository = new ApplicantRepository(redisClient)
-  const getApplicant = new GetApplicants(applicantRepository)
+  const applicationRepository = new ApplicationRepository()
+  const getApplicant = new GetApplicants(
+    applicantRepository,
+    applicationRepository
+  )
   const applicants = await getApplicant.execute(
     participantNameEn,
     new Date(birthDate),
