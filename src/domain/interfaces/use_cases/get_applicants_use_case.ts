@@ -1,6 +1,6 @@
 import { Applicant } from '@/domain/model/Applicant'
 
-export interface GetApplicantUseCase {
+export interface GetApplicantsUseCase {
   execute(
     participantNameEn: string,
     birthDate: Date,
