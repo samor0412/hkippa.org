@@ -16,4 +16,12 @@ export class Competition {
   public get sheetColumnMap() {
     return this._sheetColumnMap
   }
+
+  public toJSON() {
+    return {
+      name: this.name,
+      formId: this.formId,
+      sheetColumnMap: this.sheetColumnMap,
+    }
+  }
 }

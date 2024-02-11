@@ -10,12 +10,14 @@ interface Competition {
   name: string
   formId: string
   sheetColumnMap: Record<string, any>
+  attributeDisplayNameMap: Record<string, any>
 }
 
 interface Application {
   name: string
   formId: string
   sheetColumnMap: Record<string, string>
+  attributeDisplayNameMap: Record<string, any>
   competition: {
     data: Data<Competition>
   }
@@ -37,8 +39,13 @@ export class Strapi {
         result.competition.data.attributes.formId,
         result.competition.data.attributes.sheetColumnMap
       )
-      const { formId, sheetColumnMap } = result
-      return new ApplicationModel(competition, formId, sheetColumnMap)
+      const { formId, sheetColumnMap, attributeDisplayNameMap } = result
+      return new ApplicationModel(
+        competition,
+        formId,
+        sheetColumnMap,
+        attributeDisplayNameMap
+      )
     }
     return null
   }
@@ -55,8 +62,13 @@ export class Strapi {
           data.competition.data.attributes.formId,
           data.competition.data.attributes.sheetColumnMap
         )
-        const { formId, sheetColumnMap } = data
-        return new ApplicationModel(competition, formId, sheetColumnMap)
+        const { formId, sheetColumnMap, attributeDisplayNameMap } = data
+        return new ApplicationModel(
+          competition,
+          formId,
+          sheetColumnMap,
+          attributeDisplayNameMap
+        )
       }) || []
     )
   }

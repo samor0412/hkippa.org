@@ -40,4 +40,18 @@ export class Applicant {
   public get competitionTime() {
     return this._competitionTime
   }
+
+  public toJSON() {
+    return {
+      application: this.application,
+      competitorNumber: this.competitorNumber,
+      participantNameEn: this.participantNameEn,
+      participantNameZh: this.participantNameZh,
+      birthDate: this.birthDate,
+      competitionClass: this.competitionClass,
+      date: this.date,
+      reportTime: this.reportTime,
+      competitionTime: this.competitionTime,
+    }
+  }
 }
