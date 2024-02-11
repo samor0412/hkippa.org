@@ -1,194 +1,54 @@
-'use client'
-import React, { useCallback, useState } from 'react'
-import Image from 'next/image'
-import { Submission } from '../../api/types/form'
-import ReactDateInputs from 'react-date-inputs'
-import dayjs from 'dayjs'
-import axios from 'axios'
-import { COMPETITION_RESULT_FORMS } from '../../api/constants'
+import React from 'react'
+import { ClientContainer } from './clientContainer'
+import { Competition } from '@/domain/model/Competition'
+import { Application } from '@/domain/model/Application'
 
-interface FormValues {
-  participantNameEn: string
-  birthDate?: Date
+interface Props {
+  params: { formId: string }
 }
-
-const TABLE_ITEM: Record<string, string> = {
-  competitorNumber: '參賽編號\nCompetitor No.',
-  participantNameEn: '參加者英文全名\nFull name of participant in English ',
-  participantNameZh: '參加者中文全名\nFull name of participant in Chinese',
-  birthDate: '出生日期\nDate of Birth',
-  competitionClass: '比賽項目\nCompetition Class',
-  venue: '比賽場地\nVenue',
-  date: '比賽日期\nDate',
-  reportTime: '報到時間\nReporting Time',
-  competitionTime: '比賽時間\nCompetition Time',
-}
-
-export default function Home({ params }: { params: { formId: string } }) {
-  const competitionName = COMPETITION_RESULT_FORMS[0].name
-  const [formValues, setFormValues] = useState<FormValues>({
-    participantNameEn: '',
-  })
-  const [submissions, setSubmissions] = useState<Submission[] | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [isError, setIsError] = useState(false)
-  const isFilled = formValues.participantNameEn && formValues.birthDate
-  const onSubmit = useCallback(async () => {
-    if (isLoading) {
-      return false
+const isServer = typeof window === 'undefined'
+async function getApplication(formId: string) {
+  const res = await fetch(
+    `${
+      isServer ? process.env.STRAPI_URL : process.env.STRAPI_WEB_URL
+    }/competition-applications?populate=*` || '',
+    {
+      headers: {
+        Authorization: `bearer ${process.env.STRAPI_ACCESS_TOKEN}`,
+      },
+      next: { revalidate: 60 },
     }
-    try {
-      setIsLoading(true)
-      const res = await axios({
-        method: 'get',
-        url: `/api/competition_applicants/${params.formId}`,
-        params: {
-          ...formValues,
-          birthDate: dayjs(formValues.birthDate).format('YYYY-MM-DD'),
-        },
-        timeout: 5000,
-      })
+  )
 
-      const result = await res.data
+  const resData = await res.json()
+  const result = resData.data
 
-      if (!result.applicants) {
-        throw 'Something went wrong'
-      }
-
-      setSubmissions(result.applicants)
-    } catch (e) {
-      setIsError(true)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [formValues, isLoading, params.formId])
-
-  const clear = useCallback(() => {
-    setSubmissions(null)
-    setIsError(false)
-  }, [setSubmissions])
-
-  if (isError) {
-    return (
-      <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
-        <h1 className="my-8">Something went wrong. Try it again later</h1>
-        <button
-          onClick={clear}
-          className="mx-auto my-3 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40"
-        >
-          Back
-        </button>
-      </div>
+  if (result) {
+    const targetApplicant = result.find(
+      ({ attributes }: { attributes: any }) => attributes.formId === formId
+    )?.attributes
+    const competition = new Competition(
+      targetApplicant.competition.data.attributes.name,
+      targetApplicant.competition.data.attributes.formId,
+      targetApplicant.competition.data.attributes.sheetColumnMap
     )
+    const { sheetColumnMap, attributeDisplayNameMap } = targetApplicant
+    return new Application(
+      competition,
+      formId,
+      sheetColumnMap,
+      attributeDisplayNameMap
+    ).toJSON()
   }
+}
+
+export default async function Home(props: Props) {
+  const application = await getApplication(props.params.formId)
+  console.log(application)
 
   return (
     <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">
-      <Image
-        className="self-center"
-        src="/logo.png"
-        alt="HKIPPA"
-        width={140}
-        height={20}
-        priority
-      />
-      <h6 className="text-sm">
-        <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
-      </h6>
-      <h1 className="my-6 whitespace-pre-line">{competitionName}</h1>
-      {!submissions ? (
-        <>
-          <div className="my-8 flex flex-col justify-between gap-5">
-            <div className="flex flex-col">
-              <label>
-                參加者英文全名
-                <br />
-                Full name of participant in English
-              </label>
-              <input
-                type="text"
-                name="participantNameEn"
-                value={formValues.participantNameEn}
-                onChange={(e) =>
-                  setFormValues((curr) => ({
-                    ...curr,
-                    participantNameEn: e.target.value,
-                  }))
-                }
-              />
-            </div>
-            <div className="flex flex-col [&_input]:w-1/3">
-              <label>
-                出生日期
-                <br />
-                Date of Birth
-              </label>
-              <ReactDateInputs
-                value={formValues.birthDate}
-                onChange={(birthDate) => {
-                  if (birthDate) {
-                    setFormValues((curr) => ({
-                      ...curr,
-                      birthDate,
-                    }))
-                  }
-                }}
-              />
-            </div>
-          </div>
-          {isFilled && (
-            <button
-              onClick={onSubmit}
-              className="mx-auto my-3 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40 flex justify-center"
-            >
-              {isLoading ? (
-                <Image
-                  src="/loading.gif"
-                  width="18"
-                  height="18"
-                  alt="loading"
-                />
-              ) : (
-                'Submit'
-              )}
-            </button>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="flex flex-col gap-14 my-8">
-            {submissions?.map((submission, index) => (
-              <div key={index}>
-                <table
-                  key={index}
-                  className="border-collapse border border-slate-500 w-full"
-                >
-                  {Object.entries(TABLE_ITEM).map(
-                    ([fieldKey, fieldName]) =>
-                      TABLE_ITEM[fieldKey] && (
-                        <tr key={fieldKey}>
-                          <td className="border border-slate-700 whitespace-pre-line">
-                            {fieldName}
-                          </td>
-                          <td className="border border-slate-700 whitespace-pre-line">
-                            {submission?.[fieldKey as keyof Submission]}
-                          </td>
-                        </tr>
-                      )
-                  )}
-                </table>
-              </div>
-            ))}
-          </div>
-          {submissions?.length === 0 && <h3> No result is found.</h3>}
-          <button
-            onClick={clear}
-            className="mx-auto my-5 px-1 py-2 w-40 bg-blue-200 border-blue-700 border-2 hover:opacity-40"
-          >
-            Back
-          </button>
-        </>
-      )}
+      {application && <ClientContainer application={application} />}
     </div>
   )
 }
