@@ -10,7 +10,6 @@ interface CompetitorDTO {
   participantNameEn: string
   participantNameZh: string
   birthDate: string
-  className: string
   mailAddress: string
   classCode: string
   award: string
@@ -56,7 +55,6 @@ export async function GET(
     participantNameEn: competitor.participantNameEn,
     participantNameZh: competitor.participantNameZh,
     birthDate: dayjs(competitor.birthDate).format('YYYY-MM-DD'),
-    className: competitor.className,
     mailAddress: competitor.mailAddress,
     classCode: competitor.classCode,
     award: competitor.award,
