@@ -32,4 +32,9 @@ jobs:
           --data '{
               "secret": "'"$FORM_SYNC_SECRET"'"
          }'
+         curl --location 'https://hkippa-application-inquiry.fly.dev/api/sync_external_form' \
+          --header 'Content-Type: application/json' \
+          --data '{
+              "secret": "'"$FORM_SYNC_SECRET"'"
+         }'
 
