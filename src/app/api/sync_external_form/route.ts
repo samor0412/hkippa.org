@@ -4,8 +4,8 @@ import { SyncCompetitorsFromExternalSource } from '@/domain/use_cases/sync_compe
 import { ApplicationRepository } from '@/infra/applicationRepository'
 import { ApplicantRepository } from '@/infra/applicantRepository'
 import { getRedisClient } from '../repository/redis'
-import { CompetitionRepository } from '@/infra/competitionRepository'
 import { CompetitorRepository } from '@/infra/competitorRepository'
+import { ResultRepository } from '@/infra/resultRepository'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -20,10 +20,10 @@ export async function GET(request: NextRequest) {
         new SyncApplicantsFromExternalSource(applicantRepo, applicationRepo)
       await syncApplicantsFromExternalSource.execute()
 
-      const competitionRepo = new CompetitionRepository()
+      const resultRepo = new ResultRepository()
       const competitorRepo = new CompetitorRepository(redisClient)
       const syncCompetitionsFromExternalSource =
-        new SyncCompetitorsFromExternalSource(competitorRepo, competitionRepo)
+        new SyncCompetitorsFromExternalSource(competitorRepo, resultRepo)
       await syncCompetitionsFromExternalSource.execute()
 
       return NextResponse.json({ message: 'OK' })

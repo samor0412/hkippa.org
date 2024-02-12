@@ -1,20 +1,20 @@
 import { CompetitorRepository } from '@/infra/competitorRepository'
-import { CompetitionRepository } from '@/infra/competitionRepository'
 import { SyncCompetitorsFromExternalSourceUseCase } from '../interfaces/use_cases/sync_competitors_from_external_source_use_case'
+import { ResultRepository } from '../interfaces/repositories/result'
 
 export class SyncCompetitorsFromExternalSource
   implements SyncCompetitorsFromExternalSourceUseCase
 {
   constructor(
     private competitorRepository: CompetitorRepository,
-    private competitionRepository: CompetitionRepository
+    private resultRepository: ResultRepository
   ) {}
 
   async execute(): Promise<void> {
-    const applications = await this.competitionRepository.getAll()
+    const results = await this.resultRepository.getAll()
     await Promise.all(
-      applications.map(async (application) =>
-        this.competitorRepository.syncFromExternalSource(application)
+      results.map(async (result) =>
+        this.competitorRepository.syncFromExternalSource(result)
       )
     )
   }

@@ -1,6 +1,6 @@
 import { CompetitorRepository as CompetitorRepositoryInterface } from '@/domain/interfaces/repositories/competitor'
 import { Competitor as CompetitorModel } from '@/domain/model/Competitor'
-import { Competition as CompetitionModel } from '@/domain/model/Competition'
+import { Result as ResultModel } from '@/domain/model/Result'
 import { RedisClientType } from 'redis'
 import dayjs from 'dayjs'
 import { jotformAxiosInstance } from './jotform'
@@ -35,12 +35,12 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
   async getByNameAndDOB(
     participantNameEn: string,
     birthDate: Date,
-    competition: CompetitionModel
+    result: ResultModel
   ): Promise<CompetitorModel[]> {
-    const { formId } = competition
+    const { formId } = result
     const cacheCompetitors = await this.redisClient.hGet(
       COMPETITOR_REDIS_KEY,
-      competition.formId
+      result.formId
     )
     console.log('cached competitors from redis: ', !!cacheCompetitors)
 
@@ -65,7 +65,7 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
         .map(
           (competitor) =>
             new CompetitorModel(
-              competition,
+              result,
               competitor.competitorNumber,
               competitor.participantNameEn,
               competitor.participantNameZh,
@@ -83,24 +83,21 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
     return []
   }
 
-  async syncFromExternalSource(competition: CompetitionModel): Promise<void> {
+  async syncFromExternalSource(result: ResultModel): Promise<void> {
     const form = await jotformAxiosInstance.get(
-      `/form/${competition.formId}/submissions?apiKey=${
+      `/form/${result.formId}/submissions?apiKey=${
         process.env.JOTFORM_API || ''
       }&limit=1000`
     )
     const competitors: Competitor[] = form.data.content
       .filter((content: any) => content.status !== 'DELETED')
       .map((jotformRow: any) =>
-        this.transformJotformRowToApplicants(
-          jotformRow,
-          competition.sheetColumnMap
-        )
+        this.transformJotformRowToApplicants(jotformRow, result.sheetColumnMap)
       )
 
     console.log(`save competitors with size ${competitors.length} to redis`)
     await this.redisClient.hSet(COMPETITOR_REDIS_KEY, {
-      [competition.formId]: JSON.stringify(competitors),
+      [result.formId]: JSON.stringify(competitors),
     })
   }
 
@@ -122,7 +119,7 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
 
   private transformJotformRowToApplicants(
     data: JotformRow,
-    columnMap: CompetitionModel['sheetColumnMap']
+    columnMap: ResultModel['sheetColumnMap']
   ): Competitor | null {
     const { answers, form_id } = data
     const result = { formId: form_id } as Competitor

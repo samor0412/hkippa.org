@@ -7,14 +7,14 @@ import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Result } from './result'
 import { Form } from './form'
-import { Competition } from '@/domain/model/Competition'
+import { Result as ResultModel } from '@/domain/model/Result'
 
 interface Props {
-  competition: ReturnType<Competition['toJSON']>
+  result: ReturnType<ResultModel['toJSON']>
 }
 
-export const ClientContainer = ({ competition }: Props) => {
-  const competitionName = competition.name
+export const ClientContainer = ({ result }: Props) => {
+  const competitionName = result.competition.name
   const [submissions, setSubmissions] = useState<Submission[] | null>(null)
   const [isError, setIsError] = useState(false)
 
@@ -28,7 +28,7 @@ export const ClientContainer = ({ competition }: Props) => {
     try {
       const res = await axios({
         method: 'get',
-        url: `/api/competition_competitors/${competition.formId}`,
+        url: `/api/competition_competitors/${result.formId}`,
         params: {
           ...data,
           birthDate: dayjs(data.birthDate).format('YYYY-MM-DD'),
@@ -36,12 +36,12 @@ export const ClientContainer = ({ competition }: Props) => {
         timeout: 5000,
       })
 
-      const result = await res.data
+      const resData = await res.data
 
-      if (!result.competitors) {
+      if (!resData.competitors) {
         throw 'Something went wrong'
       }
-      setSubmissions(result.competitors)
+      setSubmissions(resData.competitors)
     } catch (e) {
       setIsError(true)
     }
@@ -86,7 +86,7 @@ export const ClientContainer = ({ competition }: Props) => {
       ) : (
         <Result
           submissions={submissions}
-          rowNameMap={competition.attributeDisplayNameMap}
+          rowNameMap={result.attributeDisplayNameMap}
           goBack={clear}
         />
       )}

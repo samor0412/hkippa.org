@@ -1,16 +1,23 @@
 import { Competition as CompetitionModel } from '@/domain/model/Competition'
 import { strapiAxiosInstance } from './axios'
 import { Application as ApplicationModel } from '@/domain/model/Application'
+import { Result as ResultModel } from '@/domain/model/Result'
 type Data<T> = {
   id: string
   attributes: T
 }
 
-interface Competition {
-  name: string
+interface Result {
   formId: string
   sheetColumnMap: Record<string, any>
   attributeDisplayNameMap: Record<string, any>
+  competition: {
+    data: Data<Competition>
+  }
+}
+
+interface Competition {
+  name: string
 }
 
 interface Application {
@@ -35,10 +42,7 @@ export class Strapi {
     if (result) {
       console.log('%cStrapi.ts line:26 result', 'color: #007acc;', result)
       const competition = new CompetitionModel(
-        result.competition.data.attributes.name,
-        result.competition.data.attributes.formId,
-        result.competition.data.attributes.sheetColumnMap,
-        result.competition.data.attributes.attributeDisplayNameMap
+        result.competition.data.attributes.name
       )
       const { formId, sheetColumnMap, attributeDisplayNameMap } = result
       return new ApplicationModel(
@@ -59,10 +63,7 @@ export class Strapi {
       response.data?.data?.map?.((row) => {
         const data = row.attributes
         const competition = new CompetitionModel(
-          data.competition.data.attributes.name,
-          data.competition.data.attributes.formId,
-          data.competition.data.attributes.sheetColumnMap,
-          data.competition.data.attributes.attributeDisplayNameMap
+          data.competition.data.attributes.name
         )
         const { formId, sheetColumnMap, attributeDisplayNameMap } = data
         return new ApplicationModel(
@@ -75,27 +76,6 @@ export class Strapi {
     )
   }
 
-  async getCompetitionByFormId(
-    formId: string
-  ): Promise<CompetitionModel | null> {
-    const response = await strapiAxiosInstance.get<{
-      data: Data<Competition>[]
-    }>(`/competitions?filters[formId][$eq]=${formId}&populate=*`)
-    const result = response.data?.data?.[0]?.attributes
-
-    if (result) {
-      console.log('%cStrapi.ts line:26 result', 'color: #007acc;', result)
-      const competition = new CompetitionModel(
-        result.name,
-        result.formId,
-        result.sheetColumnMap,
-        result.attributeDisplayNameMap
-      )
-      return competition
-    }
-    return null
-  }
-
   async getAllCompetitions(): Promise<CompetitionModel[]> {
     const response = await strapiAxiosInstance.get<{
       data: Data<Competition>[]
@@ -103,13 +83,52 @@ export class Strapi {
     return (
       response.data?.data?.map?.((row) => {
         const data = row.attributes
+        const competition = new CompetitionModel(data.name)
+        return competition
+      }) || []
+    )
+  }
+
+  async getResultByFormId(formId: string): Promise<ResultModel | null> {
+    const response = await strapiAxiosInstance.get<{
+      data: Data<Result>[]
+    }>(`/competition-results?filters[formId][$eq]=${formId}&populate=*`)
+    const data = response.data?.data?.[0]?.attributes
+
+    if (data) {
+      console.log('%cStrapi.ts line:26 result', 'color: #007acc;', data)
+      const competition = new CompetitionModel(
+        data.competition.data.attributes.name
+      )
+      const result = new ResultModel(
+        competition,
+        data.formId,
+        data.sheetColumnMap,
+        data.attributeDisplayNameMap
+      )
+      return result
+    }
+    return null
+  }
+
+  async getAllResults(): Promise<ResultModel[]> {
+    const response = await strapiAxiosInstance.get<{
+      data: Data<Result>[]
+    }>(`/competition-results?populate=*`)
+    return (
+      response.data?.data?.map?.((row) => {
+        const data = row.attributes
+
         const competition = new CompetitionModel(
-          data.name,
+          data.competition.data.attributes.name
+        )
+        const result = new ResultModel(
+          competition,
           data.formId,
           data.sheetColumnMap,
           data.attributeDisplayNameMap
         )
-        return competition
+        return result
       }) || []
     )
   }

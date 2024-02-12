@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getRedisClient } from '../../repository/redis'
 import { GetApplicants } from '@/domain/use_cases/get_applicants'
 import { ApplicantRepository } from '@/infra/applicantRepository'
-import dayjs from 'dayjs'
 import { ApplicationRepository } from '@/infra/applicationRepository'
 
 interface ApplicantDTO {
@@ -46,16 +45,7 @@ export async function GET(
     formId
   )
 
-  const applicantsDTO: ApplicantDTO[] = applicants.map((app) => ({
-    competitorNumber: app.competitorNumber,
-    participantNameEn: app.participantNameEn,
-    participantNameZh: app.participantNameZh,
-    birthDate: dayjs(app.birthDate).format('YYYY-MM-DD'),
-    competitionClass: app.competitionClass,
-    date: dayjs(app.date).format('YYYY-MM-DD'),
-    reportTime: app.reportTime,
-    competitionTime: app.competitionTime,
-  }))
+  const applicantsDTO: ApplicantDTO[] = applicants.map((app) => app.toJSON())
 
   return NextResponse.json({
     applicants: applicantsDTO,

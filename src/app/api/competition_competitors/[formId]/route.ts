@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getRedisClient } from '../../repository/redis'
-import dayjs from 'dayjs'
 import { CompetitorRepository } from '@/infra/competitorRepository'
-import { CompetitionRepository } from '@/infra/competitionRepository'
+import { ResultRepository } from '@/infra/resultRepository'
 import { GetCompetitors } from '@/domain/use_cases/get_competitors'
 
 interface CompetitorDTO {
@@ -38,10 +37,10 @@ export async function GET(
 
   const redisClient = await getRedisClient()
   const competitorRepository = new CompetitorRepository(redisClient)
-  const competitionRepository = new CompetitionRepository()
+  const resultRepository = new ResultRepository()
   const getCompetitors = new GetCompetitors(
     competitorRepository,
-    competitionRepository
+    resultRepository
   )
   const cometitiors = await getCompetitors.execute(
     participantNameEn,
@@ -49,20 +48,9 @@ export async function GET(
     formId
   )
 
-  const competitorsDTO: CompetitorDTO[] = cometitiors.map((competitor) => ({
-    competition: competitor.competition,
-    competitorNumber: competitor.competitorNumber,
-    participantNameEn: competitor.participantNameEn,
-    participantNameZh: competitor.participantNameZh,
-    birthDate: dayjs(competitor.birthDate).format('YYYY-MM-DD'),
-    mailAddress: competitor.mailAddress,
-    classCode: competitor.classCode,
-    award: competitor.award,
-    mark: competitor.mark,
-    comment: competitor.comment,
-    markSheetLink: competitor.markSheetLink,
-    phoneNumber: competitor.phoneNumber,
-  }))
+  const competitorsDTO: CompetitorDTO[] = cometitiors.map((competitor) =>
+    competitor.toJSON()
+  )
 
   return NextResponse.json({
     competitors: competitorsDTO,

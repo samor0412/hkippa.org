@@ -1,12 +1,12 @@
-import { Competition } from '@/domain/model/Competition'
 import { Competitor } from '@/domain/model/Competitor'
+import { Result } from '@/domain/model/Result'
 
 export interface CompetitorRepository {
   getByNameAndDOB(
     participantNameEn: string,
     birthDate: Date,
-    competition: Competition
+    result: Result
   ): Promise<Competitor[]>
 
-  syncFromExternalSource(competition: Competition): Promise<void>
+  syncFromExternalSource(result: Result): Promise<void>
 }
