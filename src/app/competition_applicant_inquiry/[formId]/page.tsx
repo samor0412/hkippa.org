@@ -30,7 +30,8 @@ async function getApplication(formId: string) {
     const competition = new Competition(
       targetApplicant.competition.data.attributes.name,
       targetApplicant.competition.data.attributes.formId,
-      targetApplicant.competition.data.attributes.sheetColumnMap
+      targetApplicant.competition.data.attributes.sheetColumnMap,
+      targetApplicant.competition.data.attributes.attributeDisplayNameMap
     )
     const { sheetColumnMap, attributeDisplayNameMap } = targetApplicant
     return new Application(

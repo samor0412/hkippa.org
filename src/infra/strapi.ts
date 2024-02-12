@@ -37,7 +37,8 @@ export class Strapi {
       const competition = new CompetitionModel(
         result.competition.data.attributes.name,
         result.competition.data.attributes.formId,
-        result.competition.data.attributes.sheetColumnMap
+        result.competition.data.attributes.sheetColumnMap,
+        result.competition.data.attributes.attributeDisplayNameMap
       )
       const { formId, sheetColumnMap, attributeDisplayNameMap } = result
       return new ApplicationModel(
@@ -60,7 +61,8 @@ export class Strapi {
         const competition = new CompetitionModel(
           data.competition.data.attributes.name,
           data.competition.data.attributes.formId,
-          data.competition.data.attributes.sheetColumnMap
+          data.competition.data.attributes.sheetColumnMap,
+          data.competition.data.attributes.attributeDisplayNameMap
         )
         const { formId, sheetColumnMap, attributeDisplayNameMap } = data
         return new ApplicationModel(
@@ -86,7 +88,8 @@ export class Strapi {
       const competition = new CompetitionModel(
         result.name,
         result.formId,
-        result.sheetColumnMap
+        result.sheetColumnMap,
+        result.attributeDisplayNameMap
       )
       return competition
     }
@@ -103,7 +106,8 @@ export class Strapi {
         const competition = new CompetitionModel(
           data.name,
           data.formId,
-          data.sheetColumnMap
+          data.sheetColumnMap,
+          data.attributeDisplayNameMap
         )
         return competition
       }) || []
