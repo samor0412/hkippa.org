@@ -70,7 +70,6 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
               competitor.participantNameEn,
               competitor.participantNameZh,
               new Date(competitor.birthDate),
-              competitor.className,
               competitor.mailAddress,
               competitor.classCode,
               competitor.award,

@@ -7,7 +7,6 @@ export class Competitor {
     private _participantNameEn: string,
     private _participantNameZh: string,
     private _birthDate: Date,
-    private _className: string,
     private _mailAddress: string,
     private _classCode: string,
     private _award: string,
@@ -31,9 +30,6 @@ export class Competitor {
   }
   public get birthDate() {
     return this._birthDate
-  }
-  public get className() {
-    return this._className
   }
   public get mailAddress() {
     return this._mailAddress

@@ -2,7 +2,7 @@ import { Submission } from '@/app/api/types/form'
 
 interface Props {
   submissions: Submission[]
-  rowNameMap: Record<string, string>
+  rowNameMap: Record<string, any>
   goBack: () => void
 }
 
@@ -17,16 +17,49 @@ export const Result = ({ submissions, rowNameMap, goBack }: Props) => {
               className="border-collapse border border-slate-500 w-full"
             >
               {Object.entries(rowNameMap).map(
-                ([fieldKey, fieldName]) =>
+                ([fieldKey, { fieldName, remark, fieldType }]) =>
                   rowNameMap[fieldKey] && (
                     <tr key={fieldKey}>
                       <td
                         className="border border-slate-700 whitespace-pre-line"
                         dangerouslySetInnerHTML={{ __html: fieldName }}
+                      />
+                      <td
+                        className="border border-slate-700 whitespace-pre-line p-3 align-middle"
+                        dangerouslySetInnerHTML={{
+                          __html: (() => {
+                            let htmlString = ''
+                            switch (fieldType) {
+                              case 'link':
+                                htmlString += `
+                                <a target="_blank"
+                                  href={
+                                    submission?.[fieldKey as keyof Submission]
+                                  }
+                                >
+                                  
+                                  Download
+                                </a>
+                              `
+                                break
+                              case 'text':
+                              default:
+                                htmlString +=
+                                  submission?.[fieldKey as keyof Submission] ||
+                                  ''
+                            }
+
+                            if (remark) {
+                              htmlString += `
+                                <br />
+                                <br />
+                                <b className="text-sm">${remark}</b>
+                              `
+                            }
+                            return htmlString
+                          })(),
+                        }}
                       ></td>
-                      <td className="border border-slate-700 whitespace-pre-line">
-                        {submission?.[fieldKey as keyof Submission]}
-                      </td>
                     </tr>
                   )
               )}
