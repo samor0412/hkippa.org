@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { Application } from './Application'
 
 export class Applicant {
@@ -47,9 +48,9 @@ export class Applicant {
       competitorNumber: this.competitorNumber,
       participantNameEn: this.participantNameEn,
       participantNameZh: this.participantNameZh,
-      birthDate: this.birthDate,
+      birthDate: dayjs(this.birthDate).format('YYYY-MM-DD'),
       competitionClass: this.competitionClass,
-      date: this.date,
+      date: dayjs(this.date).format('YYYY-MM-DD'),
       reportTime: this.reportTime,
       competitionTime: this.competitionTime,
     }

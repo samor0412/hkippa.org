@@ -1,8 +1,9 @@
-import { Competition } from './Competition'
+import dayjs from 'dayjs'
+import { Result } from './Result'
 
 export class Competitor {
   constructor(
-    private _competition: Competition,
+    private _fromResult: Result,
     private _competitorNumber: string,
     private _participantNameEn: string,
     private _participantNameZh: string,
@@ -16,8 +17,8 @@ export class Competitor {
     private _phoneNumber: string
   ) {}
 
-  public get competition() {
-    return this._competition
+  public get fromResult() {
+    return this._fromResult
   }
   public get competitorNumber() {
     return this._competitorNumber
@@ -51,5 +52,22 @@ export class Competitor {
   }
   public get phoneNumber() {
     return this._phoneNumber
+  }
+
+  public toJSON() {
+    return {
+      fromResult: this.fromResult.toJSON(),
+      competitorNumber: this.competitorNumber,
+      participantNameEn: this.participantNameEn,
+      participantNameZh: this.participantNameZh,
+      birthDate: dayjs(this.birthDate).format('YYYY-MM-DD'),
+      mailAddress: this.mailAddress,
+      classCode: this.classCode,
+      award: this.award,
+      mark: this.mark,
+      comment: this.comment,
+      markSheetLink: this.markSheetLink,
+      phoneNumber: this.phoneNumber,
+    }
   }
 }

@@ -16,7 +16,7 @@ async function getApplication(formId: string) {
       headers: {
         Authorization: `bearer ${process.env.STRAPI_ACCESS_TOKEN}`,
       },
-      next: { revalidate: 60 },
+      next: { revalidate: 5 * 60 },
     }
   )
 
@@ -28,10 +28,7 @@ async function getApplication(formId: string) {
       ({ attributes }: { attributes: any }) => attributes.formId === formId
     )?.attributes
     const competition = new Competition(
-      targetApplicant.competition.data.attributes.name,
-      targetApplicant.competition.data.attributes.formId,
-      targetApplicant.competition.data.attributes.sheetColumnMap,
-      targetApplicant.competition.data.attributes.attributeDisplayNameMap
+      targetApplicant.competition.data.attributes.name
     )
     const { sheetColumnMap, attributeDisplayNameMap } = targetApplicant
     return new Application(
