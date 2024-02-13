@@ -14,7 +14,7 @@ interface Competitor {
   participantNameEn: string
   participantNameZh: string
   birthDate: string
-  className: string
+  competitionClass: string
   mailAddress: string
   classCode: string
   award: string
@@ -72,6 +72,7 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
               new Date(competitor.birthDate),
               competitor.mailAddress,
               competitor.classCode,
+              competitor.competitionClass,
               competitor.award,
               competitor.mark,
               competitor.comment,

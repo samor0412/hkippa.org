@@ -11,7 +11,8 @@ export class Applicant {
     private _competitionClass: string,
     private _date: Date,
     private _reportTime: string,
-    private _competitionTime: string
+    private _competitionTime: string,
+    private _venue: string
   ) {}
 
   public get application() {
@@ -41,6 +42,9 @@ export class Applicant {
   public get competitionTime() {
     return this._competitionTime
   }
+  public get venue() {
+    return this._venue
+  }
 
   public toJSON() {
     return {
@@ -53,6 +57,7 @@ export class Applicant {
       date: dayjs(this.date).format('YYYY-MM-DD'),
       reportTime: this.reportTime,
       competitionTime: this.competitionTime,
+      venue: this.venue,
     }
   }
 }

@@ -18,6 +18,7 @@ interface Applicant {
   date: string
   reportTime: string
   competitionTime: string
+  venue: string
 }
 
 interface JotformRow {
@@ -67,7 +68,8 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
               applicant.competitionClass,
               new Date(applicant.date),
               applicant.reportTime,
-              applicant.competitionTime
+              applicant.competitionTime,
+              applicant.venue
             )
         )
     }
