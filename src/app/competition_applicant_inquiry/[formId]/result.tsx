@@ -16,22 +16,27 @@ export const Result = ({ submissions, rowNameMap, goBack }: Props) => {
               key={index}
               className="border-collapse border border-slate-500 w-full"
             >
-              {Object.entries(rowNameMap).map(
-                ([fieldKey, { fieldName, remark, fieldType }]) =>
-                  rowNameMap[fieldKey] && (
-                    <tr key={fieldKey}>
-                      <td
-                        className="border border-slate-700 whitespace-pre-line"
-                        dangerouslySetInnerHTML={{ __html: fieldName }}
-                      />
-                      <td
-                        className="border border-slate-700 whitespace-pre-line p-3 align-middle"
-                        dangerouslySetInnerHTML={{
-                          __html: (() => {
-                            let htmlString = ''
-                            switch (fieldType) {
-                              case 'link':
-                                htmlString += `
+              {Object.entries(rowNameMap)
+                .sort(
+                  ([_, { order: orderA }], [__, { order: orderB }]) =>
+                    orderA - orderB
+                )
+                .map(
+                  ([fieldKey, { fieldName, remark, fieldType }]) =>
+                    rowNameMap[fieldKey] && (
+                      <tr key={fieldKey}>
+                        <td
+                          className="border border-slate-700 whitespace-pre-line"
+                          dangerouslySetInnerHTML={{ __html: fieldName }}
+                        />
+                        <td
+                          className="border border-slate-700 whitespace-pre-line p-3 align-middle"
+                          dangerouslySetInnerHTML={{
+                            __html: (() => {
+                              let htmlString = ''
+                              switch (fieldType) {
+                                case 'link':
+                                  htmlString += `
                                 <a target="_blank"
                                   href={
                                     submission?.[fieldKey as keyof Submission]
@@ -41,28 +46,29 @@ export const Result = ({ submissions, rowNameMap, goBack }: Props) => {
                                   Download
                                 </a>
                               `
-                                break
-                              case 'text':
-                              default:
-                                htmlString +=
-                                  submission?.[fieldKey as keyof Submission] ||
-                                  ''
-                            }
+                                  break
+                                case 'text':
+                                default:
+                                  htmlString +=
+                                    submission?.[
+                                      fieldKey as keyof Submission
+                                    ] || ''
+                              }
 
-                            if (remark) {
-                              htmlString += `
+                              if (remark) {
+                                htmlString += `
                                 <br />
                                 <br />
                                 <b className="text-sm">${remark}</b>
                               `
-                            }
-                            return htmlString
-                          })(),
-                        }}
-                      ></td>
-                    </tr>
-                  )
-              )}
+                              }
+                              return htmlString
+                            })(),
+                          }}
+                        ></td>
+                      </tr>
+                    )
+                )}
             </table>
           </div>
         ))}

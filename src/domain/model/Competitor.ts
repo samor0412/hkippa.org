@@ -10,6 +10,7 @@ export class Competitor {
     private _birthDate: Date,
     private _mailAddress: string,
     private _classCode: string,
+    private _competitionClass: string,
     private _award: string,
     private _mark: string,
     private _comment: string,
@@ -38,6 +39,9 @@ export class Competitor {
   public get classCode() {
     return this._classCode
   }
+  public get competitionClass() {
+    return this._competitionClass
+  }
   public get award() {
     return this._award
   }
@@ -63,6 +67,7 @@ export class Competitor {
       birthDate: dayjs(this.birthDate).format('YYYY-MM-DD'),
       mailAddress: this.mailAddress,
       classCode: this.classCode,
+      competitionClass: this.competitionClass,
       award: this.award,
       mark: this.mark,
       comment: this.comment,
