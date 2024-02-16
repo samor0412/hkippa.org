@@ -16,7 +16,7 @@ async function getResult(formId: string) {
       headers: {
         Authorization: `bearer ${process.env.STRAPI_ACCESS_TOKEN}`,
       },
-      next: { revalidate: 5 * 60, tags: ['strapi'] },
+      next: { tags: ['strapi'] },
     }
   )
 
