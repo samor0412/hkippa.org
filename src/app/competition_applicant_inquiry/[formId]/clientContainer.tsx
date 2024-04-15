@@ -8,6 +8,7 @@ import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Result } from './result'
 import { Form } from './form'
+import { BlocksRenderer } from '@strapi/blocks-react-renderer'
 
 interface Props {
   application: ReturnType<Application['toJSON']>
@@ -81,6 +82,9 @@ export const ClientContainer = ({ application }: Props) => {
         <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
       </h6>
       <h1 className="my-6 whitespace-pre-line">{competitionName}</h1>
+      {application.description && (
+        <BlocksRenderer content={application.description} />
+      )}
       {!submissions ? (
         <Form useFormReturn={useFormReturn} onSubmit={onSubmit} />
       ) : (

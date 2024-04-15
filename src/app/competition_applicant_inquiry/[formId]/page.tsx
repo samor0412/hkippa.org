@@ -30,19 +30,20 @@ async function getApplication(formId: string) {
     const competition = new Competition(
       targetApplicant.competition.data.attributes.name
     )
-    const { sheetColumnMap, attributeDisplayNameMap } = targetApplicant
+    const { sheetColumnMap, attributeDisplayNameMap, description } =
+      targetApplicant
     return new Application(
       competition,
       formId,
       sheetColumnMap,
-      attributeDisplayNameMap
+      attributeDisplayNameMap,
+      description
     ).toJSON()
   }
 }
 
 export default async function Home(props: Props) {
   const application = await getApplication(props.params.formId)
-  console.log(application)
 
   return (
     <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">

@@ -1,3 +1,4 @@
+import { BlocksContent } from '@strapi/blocks-react-renderer'
 import { Competition } from './Competition'
 
 export class Application {
@@ -5,7 +6,8 @@ export class Application {
     private _competition: Competition,
     private _formId: string,
     private _sheetColumnMap: Record<string, any>,
-    private _attributeDisplayNameMap: Record<string, any>
+    private _attributeDisplayNameMap: Record<string, any>,
+    private _description: BlocksContent
   ) {}
   public get competition() {
     return this._competition
@@ -19,6 +21,9 @@ export class Application {
   public get attributeDisplayNameMap() {
     return this._attributeDisplayNameMap
   }
+  public get description() {
+    return this._description
+  }
 
   public toJSON() {
     return {
@@ -26,6 +31,7 @@ export class Application {
       formId: this.formId,
       sheetColumnMap: this.sheetColumnMap,
       attributeDisplayNameMap: this.attributeDisplayNameMap,
+      description: this.description,
     }
   }
 }
