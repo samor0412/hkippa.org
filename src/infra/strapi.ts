@@ -2,6 +2,7 @@ import { Competition as CompetitionModel } from '@/domain/model/Competition'
 import { strapiAxiosInstance } from './axios'
 import { Application as ApplicationModel } from '@/domain/model/Application'
 import { Result as ResultModel } from '@/domain/model/Result'
+import { BlocksContent } from '@strapi/blocks-react-renderer'
 type Data<T> = {
   id: string
   attributes: T
@@ -25,6 +26,7 @@ interface Application {
   formId: string
   sheetColumnMap: Record<string, string>
   attributeDisplayNameMap: Record<string, any>
+  description: BlocksContent
   competition: {
     data: Data<Competition>
   }
@@ -44,12 +46,14 @@ export class Strapi {
       const competition = new CompetitionModel(
         result.competition.data.attributes.name
       )
-      const { formId, sheetColumnMap, attributeDisplayNameMap } = result
+      const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
+        result
       return new ApplicationModel(
         competition,
         formId,
         sheetColumnMap,
-        attributeDisplayNameMap
+        attributeDisplayNameMap,
+        description
       )
     }
     return null
@@ -65,12 +69,14 @@ export class Strapi {
         const competition = new CompetitionModel(
           data.competition.data.attributes.name
         )
-        const { formId, sheetColumnMap, attributeDisplayNameMap } = data
+        const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
+          data
         return new ApplicationModel(
           competition,
           formId,
           sheetColumnMap,
-          attributeDisplayNameMap
+          attributeDisplayNameMap,
+          description
         )
       }) || []
     )
