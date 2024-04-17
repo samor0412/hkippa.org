@@ -14,7 +14,6 @@ interface Props {
 }
 
 export const ClientContainer = ({ result }: Props) => {
-  const competitionName = result.competition.name
   const [submissions, setSubmissions] = useState<Submission[] | null>(null)
   const [isError, setIsError] = useState(false)
 
@@ -80,7 +79,11 @@ export const ClientContainer = ({ result }: Props) => {
       <h6 className="text-sm">
         <b>香港國際鋼琴教學法協會 (HKIPPA) 主辦</b>
       </h6>
-      <h1 className="my-6 whitespace-pre-line">{competitionName}</h1>
+      <h1 className="my-6 whitespace-pre-line">
+        {result.competition.nameZh}
+        <br />
+        {result.competition.nameEn}
+      </h1>
       {!submissions ? (
         <Form useFormReturn={useFormReturn} onSubmit={onSubmit} />
       ) : (

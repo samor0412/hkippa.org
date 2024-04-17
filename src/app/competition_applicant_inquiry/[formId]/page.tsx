@@ -28,7 +28,9 @@ async function getApplication(formId: string) {
       ({ attributes }: { attributes: any }) => attributes.formId === formId
     )?.attributes
     const competition = new Competition(
-      targetApplicant.competition.data.attributes.name
+      targetApplicant.competition.data.attributes.name,
+      targetApplicant.competition.data.attributes.nameZh,
+      targetApplicant.competition.data.attributes.nameEn
     )
     const { sheetColumnMap, attributeDisplayNameMap, description } =
       targetApplicant

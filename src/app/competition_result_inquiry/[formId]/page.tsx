@@ -28,7 +28,9 @@ async function getResult(formId: string) {
       ({ attributes }: { attributes: any }) => attributes.formId === formId
     )?.attributes
     const competition = new CompetitionModel(
-      targetResult.competition.data.attributes.name
+      targetResult.competition.data.attributes.name,
+      targetResult.competition.data.attributes.nameZh,
+      targetResult.competition.data.attributes.nameEn
     )
     return new ResultModel(
       competition,

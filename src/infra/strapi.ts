@@ -19,6 +19,8 @@ interface Result {
 
 interface Competition {
   name: string
+  nameZh: string
+  nameEn: string
 }
 
 interface Application {
@@ -44,7 +46,9 @@ export class Strapi {
     if (result) {
       console.log('%cStrapi.ts line:26 result', 'color: #007acc;', result)
       const competition = new CompetitionModel(
-        result.competition.data.attributes.name
+        result.competition.data.attributes.name,
+        result.competition.data.attributes.nameZh,
+        result.competition.data.attributes.nameEn
       )
       const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
         result
@@ -67,7 +71,9 @@ export class Strapi {
       response.data?.data?.map?.((row) => {
         const data = row.attributes
         const competition = new CompetitionModel(
-          data.competition.data.attributes.name
+          data.competition.data.attributes.name,
+          data.competition.data.attributes.nameZh,
+          data.competition.data.attributes.nameEn
         )
         const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
           data
@@ -89,7 +95,11 @@ export class Strapi {
     return (
       response.data?.data?.map?.((row) => {
         const data = row.attributes
-        const competition = new CompetitionModel(data.name)
+        const competition = new CompetitionModel(
+          data.name,
+          data.nameZh,
+          data.nameEn
+        )
         return competition
       }) || []
     )
@@ -104,7 +114,9 @@ export class Strapi {
     if (data) {
       console.log('%cStrapi.ts line:26 result', 'color: #007acc;', data)
       const competition = new CompetitionModel(
-        data.competition.data.attributes.name
+        data.competition.data.attributes.name,
+        data.competition.data.attributes.nameZh,
+        data.competition.data.attributes.nameEn
       )
       const result = new ResultModel(
         competition,
@@ -126,7 +138,9 @@ export class Strapi {
         const data = row.attributes
 
         const competition = new CompetitionModel(
-          data.competition.data.attributes.name
+          data.competition.data.attributes.name,
+          data.competition.data.attributes.nameZh,
+          data.competition.data.attributes.nameEn
         )
         const result = new ResultModel(
           competition,
