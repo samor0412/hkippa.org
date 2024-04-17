@@ -3,7 +3,10 @@ import { Applicant as ApplicantModel } from '@/domain/model/Applicant'
 import { Application as ApplicationModel } from '@/domain/model/Application'
 import { RedisClientType } from 'redis'
 import dayjs from 'dayjs'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
 import { jotformAxiosInstance } from './jotform'
+
+dayjs.extend(customParseFormat)
 
 const FORM_REDIS_KEY = 'strapi'
 const APPLICANT_REDIS_KEY = `${FORM_REDIS_KEY}:applicants`
@@ -128,8 +131,10 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
       if (!value) {
         return null
       } else if (columnMap[key] === 'date') {
-        result[columnMap[key] as keyof Applicant] =
-          dayjs(value).format('MMM D, YYYY')
+        result[columnMap[key] as keyof Applicant] = dayjs(
+          value,
+          'D/M/YY'
+        ).format('MMM D, YYYY')
       } else if (columnMap[key]) {
         result[columnMap[key] as keyof Applicant] = value
       }
