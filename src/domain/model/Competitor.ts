@@ -15,7 +15,8 @@ export class Competitor {
     private _mark: string,
     private _comment: string,
     private _markSheetLink: string,
-    private _phoneNumber: string
+    private _phoneNumber: string,
+    private _extraInfo: Record<string, any> = {}
   ) {}
 
   public get fromResult() {
@@ -57,9 +58,13 @@ export class Competitor {
   public get phoneNumber() {
     return this._phoneNumber
   }
+  public get extraInfo() {
+    return this._extraInfo
+  }
 
   public toJSON() {
     return {
+      ...this.extraInfo,
       fromResult: this.fromResult.toJSON(),
       competitorNumber: this.competitorNumber,
       participantNameEn: this.participantNameEn,

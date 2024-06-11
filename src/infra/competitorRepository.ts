@@ -7,6 +7,21 @@ import { jotformAxiosInstance } from './jotform'
 
 const FORM_REDIS_KEY = 'strapi'
 const COMPETITOR_REDIS_KEY = `${FORM_REDIS_KEY}:competitor`
+const COMPETITOR_NON_EXTRA_INFO = new Set([
+  'formId',
+  'competitorNumber',
+  'participantNameEn',
+  'participantNameZh',
+  'birthDate',
+  'competitionClass',
+  'mailAddress',
+  'classCode',
+  'award',
+  'mark',
+  'comment',
+  'markSheetLink',
+  'phoneNumber',
+])
 
 interface Competitor {
   formId: string
@@ -22,6 +37,7 @@ interface Competitor {
   comment: string
   markSheetLink: string
   phoneNumber: string
+  extraInfo: Record<string, any>
 }
 
 interface JotformRow {
@@ -77,7 +93,8 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
               competitor.mark,
               competitor.comment,
               competitor.markSheetLink,
-              competitor.phoneNumber
+              competitor.phoneNumber,
+              competitor.extraInfo
             )
         )
     }
@@ -97,6 +114,11 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
       )
 
     console.log(`save competitors with size ${competitors.length} to redis`)
+
+    if (competitors.length > 0) {
+      console.log(`DEBUG: save competitors index 1: ${competitors[0]}`)
+    }
+
     await this.redisClient.hSet(COMPETITOR_REDIS_KEY, {
       [result.formId]: JSON.stringify(competitors),
     })
@@ -123,7 +145,7 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
     columnMap: ResultModel['sheetColumnMap']
   ): Competitor | null {
     const { answers, form_id } = data
-    const result = { formId: form_id } as Competitor
+    const result = { formId: form_id, extraInfo: {} } as Competitor
 
     // pass jotform value to key
     Object.entries(answers).forEach(([_, answer]) => {
@@ -133,10 +155,15 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
       if (!value) {
         return null
       } else if (columnMap[key] === 'date') {
-        result[columnMap[key] as keyof Competitor] =
-          dayjs(value).format('MMM D, YYYY')
+        result[columnMap[key] as keyof Competitor] = dayjs(value).format(
+          'MMM D, YYYY'
+        ) as any
       } else if (columnMap[key]) {
-        result[columnMap[key] as keyof Competitor] = value
+        if (COMPETITOR_NON_EXTRA_INFO.has(columnMap[key])) {
+          result[columnMap[key] as keyof Competitor] = value
+        } else {
+          result.extraInfo[columnMap[key]] = value
+        }
       }
     })
     return result

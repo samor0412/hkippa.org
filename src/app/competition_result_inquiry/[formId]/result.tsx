@@ -38,9 +38,9 @@ export const Result = ({ submissions, rowNameMap, goBack }: Props) => {
                                 case 'link':
                                   htmlString += `
                                 <a target="_blank"
-                                  href={
+                                  href="${
                                     submission?.[fieldKey as keyof Submission]
-                                  }
+                                  }"
                                 >
                                   
                                   Download
