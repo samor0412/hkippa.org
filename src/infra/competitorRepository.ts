@@ -68,6 +68,14 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
         'cached competitors from redis with length: ',
         parsedCachedApplicants.length
       )
+
+      if (parsedCachedApplicants.length > 0) {
+        console.log(
+          `DEBUG: parsedCachedApplicants index 0: ${JSON.stringify(
+            parsedCachedApplicants[0]
+          )}`
+        )
+      }
       return parsedCachedApplicants
         .filter(
           (competitor) =>
@@ -116,7 +124,9 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
     console.log(`save competitors with size ${competitors.length} to redis`)
 
     if (competitors.length > 0) {
-      console.log(`DEBUG: save competitors index 1: ${competitors[0]}`)
+      console.log(
+        `DEBUG: save competitors index 0: ${JSON.stringify(competitors[0])}`
+      )
     }
 
     await this.redisClient.hSet(COMPETITOR_REDIS_KEY, {
