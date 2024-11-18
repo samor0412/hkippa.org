@@ -132,7 +132,7 @@ export default function Home() {
           <div className="my-8 flex flex-col justify-between gap-5">
             <div className="flex flex-col">
               <label>
-                參加者英文全名
+                參賽者英文全名
                 <br />
                 Full name of participant in English
               </label>

@@ -5,8 +5,8 @@ export const SUBMISSION_FORMS = [
     sheetColumnMap: {
       '比賽 Competition': 'competitionName',
       '參賽編號 Competitor No.': 'competitorNumber',
-      '參加者 英文名': 'participantNameEn',
-      '參加者 中文 姓名': 'participantNameZh',
+      '參賽者 英文名': 'participantNameEn',
+      '參賽者 中文 姓名': 'participantNameZh',
       出生日期: 'birthDate',
       '比賽項目 Competition Class': 'competitionClass',
       '比賽場地/Competing Venue': 'venue',
@@ -42,8 +42,8 @@ export const FIELD_NAME_SUBMISSION_KEY_MAP: Record<string, any> =
 export const FIELD_NAME_COMPETITION_RESULT_KEY_MAP: Record<string, any> = {
   '比賽 Competition': 'competitionName',
   '參賽編號 Competitor No.': 'competitorNumber',
-  '參加者 英文名': 'participantNameEn',
-  '參加者 中文 姓名': 'participantNameZh',
+  '參賽者 英文名': 'participantNameEn',
+  '參賽者 中文 姓名': 'participantNameZh',
   出生日期: 'birthDate',
   '比賽項目 Competition Class': 'competitionClass',
   'Mailing Address': 'mailAddress',

@@ -3,6 +3,7 @@ import { getRedisClient } from '../../repository/redis'
 import { CompetitorRepository } from '@/infra/competitorRepository'
 import { ResultRepository } from '@/infra/resultRepository'
 import { GetCompetitors } from '@/domain/use_cases/get_competitors'
+import { MOCK_COMPETITOR_DTO } from './mock'
 
 interface CompetitorDTO {
   competitorNumber: string
@@ -33,6 +34,13 @@ export async function GET(
 
   if (!participantNameEn || !birthDate) {
     return NextResponse.error()
+  }
+
+  if (participantNameEn === 'test') {
+    return NextResponse.json({
+      competitors: [MOCK_COMPETITOR_DTO],
+      status: 'Success',
+    })
   }
 
   const redisClient = await getRedisClient()

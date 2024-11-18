@@ -14,8 +14,8 @@ interface FormValues {
 
 const TABLE_ITEM: Record<string, string> = {
   competitorNumber: '參賽編號\nCompetitor No.',
-  participantNameEn: '參加者英文全名\nFull name of participant in English ',
-  participantNameZh: '參加者中文全名\nFull name of participant in Chinese',
+  participantNameEn: '參賽者英文全名\nFull name of participant in English ',
+  participantNameZh: '參賽者中文全名\nFull name of participant in Chinese',
   birthDate: '出生日期\nDate of Birth',
   competitionClass: '比賽項目\nCompetition Class',
   venue: '比賽場地\nVenue',
@@ -101,7 +101,7 @@ export default function Home() {
           <div className="my-8 flex flex-col justify-between gap-5">
             <div className="flex flex-col">
               <label>
-                參加者英文全名
+                參賽者英文全名
                 <br />
                 Full name of participant in English
               </label>
