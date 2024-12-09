@@ -18,7 +18,7 @@ interface ApplicantDTO {
 
 export async function GET(
   request: NextRequest,
-  { params: { formId } }: { params: { formId: string } }
+  { params: { uid } }: { params: { uid: string } }
 ) {
   const searchParams = await request.nextUrl.searchParams
   const participantNameEn = searchParams.get('participantNameEn')
@@ -26,7 +26,7 @@ export async function GET(
   console.log('GET competition_applicants', {
     participantNameEn,
     birthDate,
-    formId,
+    uid,
   })
 
   if (!participantNameEn || !birthDate) {
@@ -50,7 +50,7 @@ export async function GET(
   const applicants = await getApplicant.execute(
     participantNameEn,
     new Date(birthDate),
-    formId
+    uid
   )
 
   const applicantsDTO: ApplicantDTO[] = applicants.map((app) => app.toJSON())

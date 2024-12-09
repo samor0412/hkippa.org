@@ -4,6 +4,6 @@ export interface GetApplicantsUseCase {
   execute(
     participantNameEn: string,
     birthDate: Date,
-    formId: string
+    uid: string
   ): Promise<Applicant[]>
 }

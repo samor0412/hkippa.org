@@ -4,10 +4,10 @@ import { Competition } from '@/domain/model/Competition'
 import { Application } from '@/domain/model/Application'
 
 interface Props {
-  params: { formId: string }
+  params: { uid: string }
 }
 const isServer = typeof window === 'undefined'
-async function getApplication(formId: string) {
+async function getApplication(uid: string) {
   const res = await fetch(
     `${
       isServer ? process.env.STRAPI_URL : process.env.STRAPI_WEB_URL
@@ -25,16 +25,17 @@ async function getApplication(formId: string) {
 
   if (result) {
     const targetApplicant = result.find(
-      ({ attributes }: { attributes: any }) => attributes.formId === formId
+      ({ attributes }: { attributes: any }) => attributes.uid === uid
     )?.attributes
     const competition = new Competition(
       targetApplicant.competition.data.attributes.name,
       targetApplicant.competition.data.attributes.nameZh,
       targetApplicant.competition.data.attributes.nameEn
     )
-    const { sheetColumnMap, attributeDisplayNameMap, description } =
+    const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
       targetApplicant
     return new Application(
+      uid,
       competition,
       formId,
       sheetColumnMap,
@@ -45,7 +46,7 @@ async function getApplication(formId: string) {
 }
 
 export default async function Home(props: Props) {
-  const application = await getApplication(props.params.formId)
+  const application = await getApplication(props.params.uid)
 
   return (
     <div className="mx-auto w-4/5 h-full flex flex-col justify-center text-center">

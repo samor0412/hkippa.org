@@ -13,9 +13,9 @@ export class GetCompetitors implements GetCompetitorsUseCase {
   async execute(
     participantNameEn: string,
     birthDate: Date,
-    formId: string
+    uid: string
   ): Promise<Competitor[]> {
-    const result = await this.resultRepository.getByFormId(formId)
+    const result = await this.resultRepository.getByUid(uid)
     if (!result) {
       return []
     }

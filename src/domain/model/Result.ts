@@ -2,11 +2,16 @@ import { Competition } from './Competition'
 
 export class Result {
   constructor(
+    private _uid: string,
     private _competition: Competition,
     private _formId: string,
     private _sheetColumnMap: Record<string, any>,
     private _attributeDisplayNameMap: Record<string, any>
   ) {}
+
+  public get uid() {
+    return this._uid
+  }
 
   public get competition() {
     return this._competition
@@ -26,6 +31,7 @@ export class Result {
 
   public toJSON() {
     return {
+      uid: this.uid,
       competition: this.competition.toJSON(),
       formId: this.formId,
       sheetColumnMap: this.sheetColumnMap,

@@ -164,10 +164,6 @@ export class CompetitorRepository implements CompetitorRepositoryInterface {
 
       if (!value) {
         return null
-      } else if (columnMap[key] === 'date') {
-        result[columnMap[key] as keyof Competitor] = dayjs(value).format(
-          'MMM D, YYYY'
-        ) as any
       } else if (columnMap[key]) {
         if (COMPETITOR_NON_EXTRA_INFO.has(columnMap[key])) {
           result[columnMap[key] as keyof Competitor] = value

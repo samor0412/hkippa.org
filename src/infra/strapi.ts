@@ -9,6 +9,7 @@ type Data<T> = {
 }
 
 interface Result {
+  uid: string
   formId: string
   sheetColumnMap: Record<string, any>
   attributeDisplayNameMap: Record<string, any>
@@ -24,6 +25,7 @@ interface Competition {
 }
 
 interface Application {
+  uid: string
   name: string
   formId: string
   sheetColumnMap: Record<string, string>
@@ -35,6 +37,38 @@ interface Application {
 }
 
 export class Strapi {
+  async getApplicationByUid(Uid: string): Promise<ApplicationModel | null> {
+    const response = await strapiAxiosInstance.get<{
+      data: Data<Application>[]
+    }>(`/competition-applications?filters[uid][$eq]=${Uid}&populate=*`)
+    const result = response.data?.data?.[0]?.attributes
+
+    if (result) {
+      console.log('%cStrapi.ts line:26 result', 'color: #007acc;', result)
+      const competition = new CompetitionModel(
+        result.competition.data.attributes.name,
+        result.competition.data.attributes.nameZh,
+        result.competition.data.attributes.nameEn
+      )
+      const {
+        uid,
+        formId,
+        sheetColumnMap,
+        attributeDisplayNameMap,
+        description,
+      } = result
+      return new ApplicationModel(
+        uid,
+        competition,
+        formId,
+        sheetColumnMap,
+        attributeDisplayNameMap,
+        description
+      )
+    }
+    return null
+  }
+
   async getApplicationByFormId(
     formId: string
   ): Promise<ApplicationModel | null> {
@@ -50,9 +84,15 @@ export class Strapi {
         result.competition.data.attributes.nameZh,
         result.competition.data.attributes.nameEn
       )
-      const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
-        result
+      const {
+        uid,
+        formId,
+        sheetColumnMap,
+        attributeDisplayNameMap,
+        description,
+      } = result
       return new ApplicationModel(
+        uid,
         competition,
         formId,
         sheetColumnMap,
@@ -75,9 +115,15 @@ export class Strapi {
           data.competition.data.attributes.nameZh,
           data.competition.data.attributes.nameEn
         )
-        const { formId, sheetColumnMap, attributeDisplayNameMap, description } =
-          data
+        const {
+          uid,
+          formId,
+          sheetColumnMap,
+          attributeDisplayNameMap,
+          description,
+        } = data
         return new ApplicationModel(
+          uid,
           competition,
           formId,
           sheetColumnMap,
@@ -105,6 +151,31 @@ export class Strapi {
     )
   }
 
+  async getResultByUid(uid: string): Promise<ResultModel | null> {
+    const response = await strapiAxiosInstance.get<{
+      data: Data<Result>[]
+    }>(`/competition-results?filters[uid][$eq]=${uid}&populate=*`)
+    const data = response.data?.data?.[0]?.attributes
+
+    if (data) {
+      console.log('%cStrapi.ts line:26 result', 'color: #007acc;', data)
+      const competition = new CompetitionModel(
+        data.competition.data.attributes.name,
+        data.competition.data.attributes.nameZh,
+        data.competition.data.attributes.nameEn
+      )
+      const result = new ResultModel(
+        data.uid,
+        competition,
+        data.formId,
+        data.sheetColumnMap,
+        data.attributeDisplayNameMap
+      )
+      return result
+    }
+    return null
+  }
+
   async getResultByFormId(formId: string): Promise<ResultModel | null> {
     const response = await strapiAxiosInstance.get<{
       data: Data<Result>[]
@@ -119,6 +190,7 @@ export class Strapi {
         data.competition.data.attributes.nameEn
       )
       const result = new ResultModel(
+        data.uid,
         competition,
         data.formId,
         data.sheetColumnMap,
@@ -143,6 +215,7 @@ export class Strapi {
           data.competition.data.attributes.nameEn
         )
         const result = new ResultModel(
+          data.uid,
           competition,
           data.formId,
           data.sheetColumnMap,

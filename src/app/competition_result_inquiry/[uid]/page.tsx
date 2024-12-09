@@ -4,10 +4,10 @@ import { Competition as CompetitionModel } from '@/domain/model/Competition'
 import { Result as ResultModel } from '@/domain/model/Result'
 
 interface Props {
-  params: { formId: string }
+  params: { uid: string }
 }
 const isServer = typeof window === 'undefined'
-async function getResult(formId: string) {
+async function getResult(uid: string) {
   const res = await fetch(
     `${
       isServer ? process.env.STRAPI_URL : process.env.STRAPI_WEB_URL
@@ -25,7 +25,7 @@ async function getResult(formId: string) {
 
   if (result) {
     const targetResult = result.find(
-      ({ attributes }: { attributes: any }) => attributes.formId === formId
+      ({ attributes }: { attributes: any }) => attributes.formId === uid
     )?.attributes
     const competition = new CompetitionModel(
       targetResult.competition.data.attributes.name,
@@ -33,6 +33,7 @@ async function getResult(formId: string) {
       targetResult.competition.data.attributes.nameEn
     )
     return new ResultModel(
+      targetResult.uid,
       competition,
       targetResult.formId,
       targetResult.sheetColumnMap,
@@ -42,7 +43,7 @@ async function getResult(formId: string) {
 }
 
 export default async function Home(props: Props) {
-  const result = await getResult(props.params.formId)
+  const result = await getResult(props.params.uid)
   console.log(result)
 
   return (

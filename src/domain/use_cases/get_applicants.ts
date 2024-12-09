@@ -12,9 +12,9 @@ export class GetApplicants implements GetApplicantsUseCase {
   async execute(
     participantNameEn: string,
     birthDate: Date,
-    formId: string
+    uid: string
   ): Promise<Applicant[]> {
-    const application = await this.applicationRepository.getByFormId(formId)
+    const application = await this.applicationRepository.getByFormUid(uid)
     if (!application) {
       return []
     }

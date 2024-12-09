@@ -33,10 +33,7 @@ export class JotformService {
       const text = (answer as any)?.text?.trim()
       const value = (answer as any)?.answer
 
-      if (value && columnMap[text] === 'date') {
-        result[columnMap[text] as keyof Submission] =
-          dayjs(value).format('MMM D, YYYY')
-      } else if (value && columnMap[text]) {
+      if (value && columnMap[text]) {
         result[columnMap[text] as keyof Submission] = value
       } else {
         return

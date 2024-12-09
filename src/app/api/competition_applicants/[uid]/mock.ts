@@ -4,6 +4,7 @@ import { Competition } from '@/domain/model/Competition'
 
 export const MOCK_APPLICATION = new Applicant(
   new Application(
+    'uid',
     new Competition(
       '2024 樂詣音樂節 - 鋼琴/弦樂錄影比賽',
       '2024 樂詣音樂節 - 鋼琴/弦樂錄影比賽',

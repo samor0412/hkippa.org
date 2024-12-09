@@ -130,11 +130,6 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
 
       if (!value) {
         return null
-      } else if (columnMap[key] === 'date') {
-        result[columnMap[key] as keyof Applicant] = dayjs(
-          value,
-          'D/M/YY'
-        ).format('MMM D, YYYY')
       } else if (columnMap[key]) {
         result[columnMap[key] as keyof Applicant] = value
       }
