@@ -27,7 +27,7 @@ export const ClientContainer = ({ result }: Props) => {
     try {
       const res = await axios({
         method: 'get',
-        url: `/api/competition_competitors/${result.formId}`,
+        url: `/api/competition_competitors/${result.uid}`,
         params: {
           ...data,
           birthDate: dayjs(data.birthDate).format('YYYY-MM-DD'),

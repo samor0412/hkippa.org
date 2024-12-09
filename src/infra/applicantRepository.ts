@@ -80,6 +80,9 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
   }
 
   async syncFromExternalSource(application: ApplicationModel): Promise<void> {
+    console.log('syncFromExternalSource: get submission from jotform', {
+      formId: application.formId,
+    })
     const form = await jotformAxiosInstance.get(
       `/form/${application.formId}/submissions?apiKey=${
         process.env.JOTFORM_API || ''

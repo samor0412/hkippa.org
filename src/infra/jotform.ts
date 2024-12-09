@@ -10,7 +10,7 @@ export const strapiAxiosInstance = axios.create({
 
 export const jotformAxiosInstance = axios.create({
   baseURL: `https://api.jotform.com`,
-  timeout: 3000,
+  timeout: 10000,
 })
 
 export const axioErrorHandling = (error: AxiosError): never => {
