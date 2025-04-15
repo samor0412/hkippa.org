@@ -34,6 +34,12 @@ export const Form = ({ useFormReturn, onSubmit }: Props) => {
             type="text"
             {...register('participantNameEn', { required: true })}
           />
+          <div className="text-sm text-red-600 mt-2">
+            (請輸入報名表上當時填寫的的英文全名)
+          </div>
+          <div className="text-sm text-red-600 mt-1">
+            (Please enter the English full name as on enrolment form)
+          </div>
         </div>
         <div className="flex flex-col [&_input]:w-1/3">
           <label>
@@ -49,6 +55,12 @@ export const Form = ({ useFormReturn, onSubmit }: Props) => {
               <ReactDateInputs onChange={(date) => field.onChange(date)} />
             )}
           ></Controller>
+          <div className="text-sm text-red-600 mt-2">
+            (請輸入報名表上當時填寫的的出生日期)
+          </div>
+          <div className="text-sm text-red-600 mt-1">
+            (Please enter the Date of Birth as on enrolment form)
+          </div>
         </div>
       </div>
       <button

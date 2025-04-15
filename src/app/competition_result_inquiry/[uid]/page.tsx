@@ -25,7 +25,7 @@ async function getResult(uid: string) {
 
   if (result) {
     const targetResult = result.find(
-      ({ attributes }: { attributes: any }) => attributes.formId === uid
+      ({ attributes }: { attributes: any }) => attributes.uid === uid
     )?.attributes
     const competition = new CompetitionModel(
       targetResult.competition.data.attributes.name,

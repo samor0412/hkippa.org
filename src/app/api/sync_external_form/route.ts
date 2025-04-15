@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
       const syncApplicantsFromExternalSource =
         new SyncApplicantsFromExternalSource(applicantRepo, applicationRepo)
       await syncApplicantsFromExternalSource.execute()
-      
+
       const resultRepo = new ResultRepository()
       const competitorRepo = new CompetitorRepository(redisClient)
       const syncCompetitionsFromExternalSource =
