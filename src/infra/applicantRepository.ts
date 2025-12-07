@@ -50,6 +50,10 @@ export class ApplicantRepository implements ApplicantRepositoryInterface {
         'cached applicants from redis with length: ',
         parsedCachedApplicants.length
       )
+      console.debug(
+        'first parsedCachedApplicants:',
+        parsedCachedApplicants?.[0]
+      )
       return parsedCachedApplicants
         .filter(
           (applicant) =>
