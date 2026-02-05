@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid Secret' }, { status: 500 })
     }
   } catch (error) {
+    console.log('[Error][sync_external_form]', JSON.stringify(error))
     return NextResponse.json({ error }, { status: 500 })
   }
 }
