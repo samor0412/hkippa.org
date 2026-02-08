@@ -84,8 +84,12 @@ export const ClientContainer = ({ result }: Props) => {
         <br />
         {result.competition.nameEn}
       </h1>
-      <h3 className="-mt-6">請輸入資料查閱錄影比賽賽果</h3>
-      <h3>Please input details to inquire video competition result</h3>
+      {!submissions && (
+        <>
+          <h3 className="-mt-6">請輸入資料查閱錄影比賽賽果</h3>
+          <h3>Please input details to inquire video competition result</h3>
+        </>
+      )}
       {!submissions ? (
         <Form useFormReturn={useFormReturn} onSubmit={onSubmit} />
       ) : (
