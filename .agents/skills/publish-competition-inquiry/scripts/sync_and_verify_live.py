@@ -5,6 +5,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
+import re
 import urllib.parse
 import urllib.request
 
@@ -78,6 +79,7 @@ def main():
     parser = argparse.ArgumentParser(description="Sync Redis and verify live HKIPPA inquiry page.")
     parser.add_argument("--type", choices=("application", "result"), required=True)
     parser.add_argument("--uid", required=True)
+    parser.add_argument("--form-id", help="Jotform table/form ID if different from --uid")
     parser.add_argument("--name-zh", required=True)
     parser.add_argument("--name-en", required=True)
     parser.add_argument("--sample-csv", required=True)
@@ -138,21 +140,41 @@ def main():
             and x.get("birthDate") == sample["birthDate"]
         ]
         assert matched, f"Lookup failed for {sample}: got {rows}"
-        lookup_results.append(matched[0])
+        rec = matched[0]
+        assert re.match(r"^\d{4}-\d{2}-\d{2}$", str(rec.get("birthDate", ""))), (
+            f"Malformed live birthDate: {rec.get('birthDate')!r}"
+        )
+        live_date = rec.get("date")
+        if live_date:
+            assert re.match(r"^\d{4}-\d{2}-\d{2}$", str(live_date)), (
+                f"Malformed live date: {live_date!r}"
+            )
+        rt = rec.get("reportTime")
+        if rt:
+            rt_s = str(rt).strip()
+            assert not re.match(r"^0?\.\d+$", rt_s) and ":" in rt_s, (
+                f"Malformed live reportTime: {rt!r}"
+            )
+        lookup_results.append(rec)
+
+    table_id = args.form_id or args.uid
+    verified_out = []
+    for x in lookup_results:
+        item = {
+            "competitorNumber": x.get("competitorNumber"),
+            "participantNameEn": x.get("participantNameEn"),
+            "birthDate": x.get("birthDate"),
+        }
+        if x.get("reportTime"):
+            item["reportTime"] = x.get("reportTime")
+        verified_out.append(item)
 
     print(json.dumps({
         "live_page_url": page_url,
-        "jotform_table_url": f"https://www.jotform.com/tables/{args.uid}",
+        "jotform_table_url": f"https://www.jotform.com/tables/{table_id}",
         "refresh_sync_url": sync_url,
         "strapi_admin_url": "https://hkippa-strapi.fly.dev/admin",
-        "verified_lookups": [
-            {
-                "competitorNumber": x.get("competitorNumber"),
-                "participantNameEn": x.get("participantNameEn"),
-                "birthDate": x.get("birthDate"),
-            }
-            for x in lookup_results
-        ],
+        "verified_lookups": verified_out,
     }, ensure_ascii=False, indent=2))
 
 

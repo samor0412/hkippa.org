@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import concurrent.futures
 import csv
 import datetime
 import json
@@ -11,6 +12,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -70,6 +72,66 @@ def is_dob_header(header: str) -> bool:
     return "出生日期" in h or "date of birth" in h or h == "dob"
 
 
+def is_time_header(header: str) -> bool:
+    """Detect time columns such as Reporting Time or Competition Time."""
+    h = header.strip().lower()
+    return "時間" in h or "time" in h
+
+
+def is_excel_time_format(fmt: str) -> bool:
+    """Detect built-in or custom Excel time number format codes."""
+    f = fmt.strip().lower()
+    if f in {
+        "builtin:18",
+        "builtin:19",
+        "builtin:20",
+        "builtin:21",
+        "builtin:45",
+        "builtin:46",
+        "builtin:47",
+    }:
+        return True
+    cleaned = re.sub(r"\[[^\]]*\]", "", f)
+    return "h" in cleaned and "m" in cleaned and "y" not in cleaned and "d" not in cleaned
+
+
+def serial_to_time_str(val: str) -> str:
+    """Convert an Excel numeric time fraction to HH:MM (or HH:MM:SS if non-zero seconds)."""
+    frac = float(val) % 1.0
+    total_secs = int(round(frac * 86400)) % 86400
+    hours, rem = divmod(total_secs, 3600)
+    minutes, seconds = divmod(rem, 60)
+    if seconds == 0:
+        return f"{hours:02d}:{minutes:02d}"
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def normalize_time_column(col_cells):
+    """Normalize Excel time-fraction numeric cells to HH:MM while keeping string ranges intact."""
+    out = []
+    stats = {"strings": 0, "serials": 0, "blank": 0}
+    for cell in col_cells:
+        if cell is None:
+            out.append("")
+            stats["blank"] += 1
+            continue
+        kind, val, fmt = cell
+        if kind == "num":
+            num_val = float(val)
+            if 0 <= num_val < 1 or is_excel_time_format(fmt):
+                out.append(serial_to_time_str(val))
+                stats["serials"] += 1
+                continue
+        s = str(val)
+        if not s.strip():
+            out.append("")
+            stats["blank"] += 1
+        else:
+            out.append(s)
+            stats["strings"] += 1
+    return out, stats
+
+
 def is_competitor_header(header: str) -> bool:
     """Detect Competitor Number columns."""
     h = header.strip().lower()
@@ -80,6 +142,74 @@ def is_english_name_header(header: str) -> bool:
     """Detect English Name columns."""
     h = header.strip().lower()
     return "英文名" in h or "english name" in h
+
+
+def is_competition_class_header(header: str) -> bool:
+    """Detect Competition Class columns."""
+    h = header.strip().lower()
+    return "比賽項目" in h or "competition class" in h or "class name" in h
+
+
+def is_valid_iso_date(val: str) -> bool:
+    """Check whether val is a valid YYYY-MM-DD calendar date."""
+    s = val.strip()
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+        return False
+    try:
+        datetime.date.fromisoformat(s)
+        return True
+    except ValueError:
+        return False
+
+
+def is_excel_time_fraction_str(val: str) -> bool:
+    """Detect raw Excel numeric day fractions (e.g. '0.3784722222222222') masquerading as times."""
+    s = val.strip()
+    if not s or ":" in s:
+        return False
+    if not re.match(r"^(?:0?\.\d+|\d+\.\d+(?:e[+-]?\d+)?)$", s, re.IGNORECASE):
+        return False
+    try:
+        num = float(s)
+        return 0 <= num < 1
+    except ValueError:
+        return False
+
+
+def is_valid_time_display(val: str) -> bool:
+    """Check whether val is a human-readable time or time range (e.g. 09:05 or 09:15-10:35)."""
+    s = val.strip()
+    if not s or is_excel_time_fraction_str(s):
+        return False
+    return bool(
+        re.match(
+            r"^\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:am|pm))?(?:\s*[-–~]\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:am|pm))?)?$",
+            s,
+            re.IGNORECASE,
+        )
+    )
+
+
+def validate_row_formats(headers, rows, row_ids=None):
+    """Validate that every cell is a plain string and date/time columns have normalized display formats."""
+    errors = []
+    for idx, row in enumerate(rows):
+        row_id = row_ids[idx] if row_ids is not None else f"row:{idx + 2}"
+        for header, val in zip(headers, row):
+            if not isinstance(val, str):
+                errors.append({"row_id": row_id, "column": header, "value": val, "reason": "non_string"})
+                continue
+            s = val.strip()
+            if not s:
+                continue
+            if is_date_header(header):
+                if not is_valid_iso_date(s):
+                    errors.append({"row_id": row_id, "column": header, "value": val, "reason": "invalid_date_format"})
+            elif is_time_header(header):
+                if not is_valid_time_display(s):
+                    reason = "excel_time_fraction" if is_excel_time_fraction_str(s) else "invalid_time_format"
+                    errors.append({"row_id": row_id, "column": header, "value": val, "reason": reason})
+    return errors
 
 
 def read_xlsx_sheets(xlsx_path: Path):
@@ -262,12 +392,17 @@ def extract_and_clean(xlsx_path: Path, sheet_name: str | None = None):
     # Normalize columns
     columns = []
     date_stats = {}
+    time_stats = {}
     for cidx, header in zip(col_indices, headers):
         col_cells = [r.get(cidx) for r in data_raw_rows]
         if is_date_header(header):
             norm_vals, stats = normalize_date_column(col_cells, target["date1904"])
             columns.append(norm_vals)
             date_stats[header] = stats
+        elif is_time_header(header):
+            norm_vals, stats = normalize_time_column(col_cells)
+            columns.append(norm_vals)
+            time_stats[header] = stats
         else:
             columns.append(["" if c is None else str(c[1]) for c in col_cells])
 
@@ -305,6 +440,7 @@ def extract_and_clean(xlsx_path: Path, sheet_name: str | None = None):
         "row_count": len(data_rows),
         "exceeds_1000_limit": len(data_rows) > 1000,
         "date_columns_normalized": date_stats,
+        "time_columns_normalized": time_stats,
         "anomalies": {
             "blank_dob_rows": blank_dob_rows,
             "unusual_dob_years": unusual_dob_years,
@@ -469,8 +605,166 @@ def cmd_upload(args):
     }, ensure_ascii=False, indent=2))
 
 
+def api_post_submission(sid: str, qid_updates: dict[str, str], api_key: str):
+    """Update one Jotform submission in-place using form-encoded submission[qid] fields."""
+    url = f"{BASE_URL}/submission/{sid}?apiKey={api_key}"
+    payload = {f"submission[{qid}]": val for qid, val in qid_updates.items()}
+    body = urllib.parse.urlencode(payload).encode("utf-8")
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                parsed = json.loads(resp.read().decode("utf-8"))
+                if parsed.get("responseCode") != 200:
+                    raise RuntimeError(f"Jotform API error on POST /submission/{sid}: {parsed}")
+                return parsed
+        except Exception as exc:
+            last_err = exc
+            if attempt < 3:
+                time.sleep(0.5 * attempt)
+    raise RuntimeError(f"Failed to update submission {sid} after 3 attempts: {last_err}")
+
+
+def extract_jotform_rows(headers, active_subs):
+    """Extract raw values (for format validation), hashable string rows, and submission IDs."""
+    raw_rows = []
+    hashable_rows = []
+    row_ids = []
+    for s in active_subs:
+        by_hdr = {}
+        for ans in s.get("answers", {}).values():
+            k = (ans.get("text") or "").strip()
+            if k in headers:
+                v = ans.get("answer")
+                by_hdr[k] = "" if v is None else v
+        raw_row = [by_hdr.get(h, "") for h in headers]
+        hash_row = [
+            v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, sort_keys=True)
+            for v in raw_row
+        ]
+        raw_rows.append(raw_row)
+        hashable_rows.append(hash_row)
+        row_ids.append(str(s["id"]))
+    return raw_rows, hashable_rows, row_ids
+
+
+def build_row_key_map(headers, rows):
+    """Build a unique 1-to-1 lookup map from row key -> row index using Competitor No. or composite key."""
+    comp_idx = next((i for i, h in enumerate(headers) if is_competitor_header(h)), None)
+    name_idx = next((i for i, h in enumerate(headers) if is_english_name_header(h)), None)
+    cls_idx = next((i for i, h in enumerate(headers) if is_competition_class_header(h)), None)
+
+    def norm(val):
+        return val.strip() if isinstance(val, str) else json.dumps(val, ensure_ascii=False, sort_keys=True)
+
+    if comp_idx is not None:
+        comp_keys = [norm(r[comp_idx]) for r in rows]
+        if all(comp_keys) and len(set(comp_keys)) == len(rows):
+            return {k: idx for idx, k in enumerate(comp_keys)}
+
+    key_indices = [i for i in (comp_idx, name_idx, cls_idx) if i is not None]
+    if not key_indices:
+        key_indices = [i for i, h in enumerate(headers) if not is_date_header(h) and not is_time_header(h)]
+
+    comp_rows = [
+        tuple(norm(r[i]).lower() if i == name_idx else norm(r[i]) for i in key_indices)
+        for r in rows
+    ]
+    if len(set(comp_rows)) != len(rows):
+        raise RuntimeError(
+            "Cannot uniquely match Jotform submissions to source rows (duplicate or missing lookup keys)."
+        )
+    return {k: idx for idx, k in enumerate(comp_rows)}
+
+
+def fix_jotform_submissions(form_id: str, headers, src_data, active_subs, api_key: str):
+    """Patch mismatched or malformed Jotform submission cells in-place from normalized source rows."""
+    src_errors = validate_row_formats(headers, src_data)
+    if src_errors:
+        raise RuntimeError(f"Source data itself failed format validation: {src_errors[:5]}")
+
+    if len(src_data) != len(active_subs):
+        raise RuntimeError(
+            f"Cannot auto-fix when row counts differ (source={len(src_data)}, jotform={len(active_subs)})."
+        )
+
+    jf_raw_rows, _, row_ids = extract_jotform_rows(headers, active_subs)
+    src_map = build_row_key_map(headers, src_data)
+    jf_map = build_row_key_map(headers, jf_raw_rows)
+    if set(src_map.keys()) != set(jf_map.keys()):
+        missing_in_jf = sorted(set(src_map.keys()) - set(jf_map.keys()))[:5]
+        extra_in_jf = sorted(set(jf_map.keys()) - set(src_map.keys()))[:5]
+        raise RuntimeError(
+            f"Row key mismatch between source and Jotform (missing={missing_in_jf}, extra={extra_in_jf})."
+        )
+
+    questions = api_request("GET", f"/form/{form_id}/questions", api_key)["content"]
+    qid_map = {}
+    for qid, q in questions.items():
+        qtext = (q.get("text") or "").strip()
+        if qtext in headers:
+            qid_map[qtext] = str(qid)
+    missing_hdrs = [h for h in headers if h not in qid_map]
+    if missing_hdrs:
+        raise RuntimeError(f"Missing questions in form {form_id}: {missing_hdrs}")
+
+    to_patch = []
+    patched_columns = Counter()
+    total_cells = 0
+    for key, src_idx in src_map.items():
+        jf_idx = jf_map[key]
+        sid = row_ids[jf_idx]
+        src_row = src_data[src_idx]
+        jf_row = jf_raw_rows[jf_idx]
+        qid_updates = {}
+        for h, sv, jv in zip(headers, src_row, jf_row):
+            if not isinstance(jv, str) or jv.strip() != sv.strip():
+                qid_updates[qid_map[h]] = sv
+                patched_columns[h] += 1
+                total_cells += 1
+        if qid_updates:
+            to_patch.append((sid, qid_updates))
+
+    if not to_patch:
+        return {"patched_submissions": 0, "patched_cells": 0, "patched_columns": {}}
+
+    # 1-submission smoke test before patching the rest
+    first_sid, first_updates = to_patch[0]
+    api_post_submission(first_sid, first_updates, api_key)
+    verify = api_request("GET", f"/submission/{first_sid}", api_key)["content"]
+    verify_answers = verify.get("answers", {})
+    for qid, expected_val in first_updates.items():
+        actual_val = verify_answers.get(qid, {}).get("answer")
+        if not isinstance(actual_val, str) or actual_val.strip() != expected_val.strip():
+            raise RuntimeError(
+                f"Auto-fix smoke test failed on submission {first_sid} qid={qid}: {actual_val!r} != {expected_val!r}"
+            )
+    print(f"Auto-fix 1-submission smoke test PASSED (sid={first_sid}, fields={len(first_updates)}).")
+
+    if len(to_patch) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futures = [
+                pool.submit(api_post_submission, sid, updates, api_key)
+                for sid, updates in to_patch[1:]
+            ]
+            for fut in concurrent.futures.as_completed(futures):
+                fut.result()
+
+    return {
+        "patched_submissions": len(to_patch),
+        "patched_cells": total_cells,
+        "patched_columns": dict(patched_columns),
+    }
+
+
 def cmd_compare(args):
-    """Compare source .xlsx (normalized) cell-by-cell against live Jotform Table."""
+    """Compare source .xlsx (normalized) cell-by-cell and format-by-format against live Jotform Table."""
     work_dir = Path(args.work_dir)
     form_id = args.form_id
     if not form_id:
@@ -480,27 +774,26 @@ def cmd_compare(args):
         form_id = str(json.loads(state_path.read_text(encoding="utf-8"))["formId"])
 
     headers, src_data, _ = extract_and_clean(Path(args.input), args.sheet)
+    src_format_errors = validate_row_formats(headers, src_data)
     api_key = load_env_value(Path(args.env), "JOTFORM_API")
-    subs = api_request("GET", f"/form/{form_id}/submissions?limit=1000", api_key)["content"]
-    active = [s for s in subs if s.get("status") != "DELETED"]
 
-    jf_data = []
-    for s in active:
-        by_hdr = {}
-        for ans in s.get("answers", {}).values():
-            k = (ans.get("text") or "").strip()
-            if k in headers:
-                v = ans.get("answer")
-                if v is not None and not isinstance(v, str):
-                    raise RuntimeError(f"Non-string answer in Jotform for {k!r}: {v!r}")
-                by_hdr[k] = "" if v is None else v
-        jf_data.append([by_hdr.get(h, "") for h in headers])
+    def fetch_and_check():
+        subs = api_request("GET", f"/form/{form_id}/submissions?limit=1000", api_key)["content"]
+        active = [s for s in subs if s.get("status") != "DELETED"]
+        jf_raw, jf_data, jf_ids = extract_jotform_rows(headers, active)
+        jf_errors = validate_row_formats(headers, jf_raw, row_ids=jf_ids)
+        c_src = Counter(tuple(r) for r in src_data)
+        c_jf = Counter(tuple(r) for r in jf_data)
+        strip_row = lambda r: tuple(x.strip() for x in r)
+        c_src_trim = Counter(strip_row(r) for r in src_data)
+        c_jf_trim = Counter(strip_row(r) for r in jf_data)
+        return active, jf_data, jf_errors, c_src, c_jf, c_src_trim, c_jf_trim
 
-    c_src = Counter(tuple(r) for r in src_data)
-    c_jf = Counter(tuple(r) for r in jf_data)
-    strip_row = lambda r: tuple(x.strip() for x in r)
-    c_src_trim = Counter(strip_row(r) for r in src_data)
-    c_jf_trim = Counter(strip_row(r) for r in jf_data)
+    active, jf_data, jf_format_errors, c_src, c_jf, c_src_trim, c_jf_trim = fetch_and_check()
+    auto_fix_report = None
+    if args.fix and (c_src_trim != c_jf_trim or jf_format_errors):
+        auto_fix_report = fix_jotform_submissions(form_id, headers, src_data, active, api_key)
+        active, jf_data, jf_format_errors, c_src, c_jf, c_src_trim, c_jf_trim = fetch_and_check()
 
     trimmed_diffs_src = list((c_src_trim - c_jf_trim).elements())
     trimmed_diffs_jf = list((c_jf_trim - c_src_trim).elements())
@@ -521,9 +814,20 @@ def cmd_compare(args):
         "whitespace_trimmed_cells_by_column": dict(whitespace_cols),
         "mismatch_count_source": len(trimmed_diffs_src),
         "mismatch_count_jotform": len(trimmed_diffs_jf),
+        "source_format_error_count": len(src_format_errors),
+        "jotform_format_error_count": len(jf_format_errors),
+        "jotform_format_error_samples": jf_format_errors[:20],
     }
+    if auto_fix_report is not None:
+        result["auto_fix"] = auto_fix_report
+
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if not result["trimmed_match"] or len(src_data) != len(jf_data):
+    if (
+        not result["trimmed_match"]
+        or len(src_data) != len(jf_data)
+        or src_format_errors
+        or jf_format_errors
+    ):
         sys.exit(1)
 
 
@@ -551,6 +855,7 @@ def main():
     p_cmp.add_argument("--sheet")
     p_cmp.add_argument("--form-id")
     p_cmp.add_argument("--env", default=str(default_env_path()))
+    p_cmp.add_argument("--fix", action="store_true", help="Automatically patch mismatched or malformed Jotform cells in-place")
 
     args = parser.parse_args()
     if args.cmd == "inspect":

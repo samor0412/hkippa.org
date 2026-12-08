@@ -42,12 +42,13 @@ End-to-end runbook for turning a Google Drive spreadsheet into a live HKIPPA
    - Headers do not map cleanly to `references/strapi_templates.md` or the page type (`application` vs `result`) is unclear.
    - Minor anomalies (blank DOB cell, unusual year, duplicate competitor numbers) should be noted for the final summary without blocking.
 
-### 2. Clean & Upload to Jotform Table via API
-1. Run `upload` (normalizes dates to `YYYY-MM-DD`, un-swaps US-locale `mm-dd-yyyy`/`m-d-yyyy` Excel serial dates, strips trailing blank rows/cols, creates all columns as `control_textbox`, runs a 1-row plain-string smoke test, then batch-uploads 50 rows per `PUT`):
+### 2. Clean, Upload & Verify/Fix on Jotform Table via API
+1. Run `upload` (normalizes dates to `YYYY-MM-DD`, un-swaps US-locale `mm-dd-yyyy`/`m-d-yyyy` Excel serial dates, formats Excel numeric time fractions to `HH:MM`/`HH:MM:SS`, strips trailing blank rows/cols, creates all columns as `control_textbox`, runs a 1-row plain-string smoke test, then batch-uploads 50 rows per `PUT`):
    `python3 .agents/skills/publish-competition-inquiry/scripts/prepare_and_upload_jotform.py upload --input <scratch>/source.xlsx --work-dir <scratch> --title "<Jotform Table Title>"`
    *(Run with `BypassSandbox: true`.)*
-2. Verify cell-by-cell parity between the source `.xlsx` and live Jotform Table:
-   `python3 .agents/skills/publish-competition-inquiry/scripts/prepare_and_upload_jotform.py compare --input <scratch>/source.xlsx --work-dir <scratch>`
+2. Verify cell-by-cell parity and post-import Jotform data formats (plain strings, `YYYY-MM-DD` dates, formatted `HH:MM`/range times with no raw Excel serials or decimal time fractions), and automatically fix any mismatched or malformed Jotform cells in-place (with a 1-submission smoke test before batch patching) and re-verify:
+   `python3 .agents/skills/publish-competition-inquiry/scripts/prepare_and_upload_jotform.py compare --fix --input <scratch>/source.xlsx --work-dir <scratch>`
+   *(Run with `BypassSandbox: true`.)*
 
 ### 3. Inspect Strapi & Confirm Publishing Details
 1. Open `https://hkippa-strapi.fly.dev/admin` using a `browser` subagent (without modifying anything yet) to list existing **Competition**, **Competition Application**, and **Competition Result** entries.
@@ -63,8 +64,8 @@ Via the same `browser` subagent:
 3. Save and Publish (if approved), confirming the linked Competition and existing entries have the expected status.
 
 ### 5. Sync Redis & Verify Live Inquiry Page
-1. Revalidate Strapi cache, trigger `/api/sync_external_form`, verify HTTP 200 and titles on the live page, and test 2 real lookups from `<scratch>/cleaned.csv`:
-   `python3 .agents/skills/publish-competition-inquiry/scripts/sync_and_verify_live.py --type <application|result> --uid <formId> --name-zh "<nameZh>" --name-en "<nameEn>" --sample-csv <scratch>/cleaned.csv`
+1. Revalidate Strapi cache, trigger `/api/sync_external_form`, verify HTTP 200 and titles on the live page, and test 2 real lookups from `<scratch>/cleaned.csv` (asserting live `birthDate`/`date`/`reportTime` formats are valid; pass `--form-id <formId>` when keeping an existing `uid` that differs from `formId`):
+   `python3 .agents/skills/publish-competition-inquiry/scripts/sync_and_verify_live.py --type <application|result> --uid <uid> --form-id <formId> --name-zh "<nameZh>" --name-en "<nameEn>" --sample-csv <scratch>/cleaned.csv`
    *(Run with `BypassSandbox: true`.)*
 2. **Final Output to User (Required Checklist):**
    Always present all of the following in the final reply:
