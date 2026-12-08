@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Documentation
+
+- [HKIPPA Notion Page](https://app.notion.com/p/HKIPPA-aa635fd3a2484b7fa9eec4c0dd8b4915?source=copy_link)
+
 ## Getting Started
 
 First, run the development server:
