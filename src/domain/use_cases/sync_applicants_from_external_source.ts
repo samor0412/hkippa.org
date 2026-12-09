@@ -12,10 +12,11 @@ export class SyncApplicantsFromExternalSource
 
   async execute(): Promise<void> {
     const applications = await this.applicationRepository.getAll()
-    await Promise.all(
-      applications.map(async (application) =>
-        this.applicantRepository.syncFromExternalSource(application)
-      )
-    )
+    for (let i = 0; i < applications.length; i++) {
+      if (i > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 500))
+      }
+      await this.applicantRepository.syncFromExternalSource(applications[i])
+    }
   }
 }

@@ -12,10 +12,11 @@ export class SyncCompetitorsFromExternalSource
 
   async execute(): Promise<void> {
     const results = await this.resultRepository.getAll()
-    await Promise.all(
-      results.map(async (result) =>
-        this.competitorRepository.syncFromExternalSource(result)
-      )
-    )
+    for (let i = 0; i < results.length; i++) {
+      if (i > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 500))
+      }
+      await this.competitorRepository.syncFromExternalSource(results[i])
+    }
   }
 }

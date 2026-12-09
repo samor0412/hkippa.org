@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "lib": ["es2020", "dom"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src/infra/jotform.ts",
+    "src/domain/use_cases/sync_applicants_from_external_source.ts",
+    "src/domain/use_cases/sync_competitors_from_external_source.ts",
+    "src/app/api/sync_external_form/syncHelpers.ts",
+    "test/**/*.ts"
+  ]
+}

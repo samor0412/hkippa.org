@@ -10,7 +10,8 @@
     "start:redis": "docker start hkippa-redis",
     "stop:redis": "docker stop hkippa-redis",
     "lint": "next lint",
-    "lint:fix": "next lint --fix"
+    "lint:fix": "next lint --fix",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && node --require ./test/register-paths.cjs --test .test-dist/test/*.test.js"
   },
   "dependencies": {
     "@strapi/blocks-react-renderer": "^1.0.1",
